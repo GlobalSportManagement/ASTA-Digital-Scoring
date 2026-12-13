@@ -29,7 +29,8 @@ Mendukung dua jenis pertandingan:
 | File | Isi |
 |---|---|
 | [Code.gs](Code.gs) | Server (Apps Script): data, PIN, timer, rekap ke Sheet |
-| [Index.html](Index.html) | Semua tampilan (satu halaman untuk semua peran) |
+| [index.html](index.html) | Semua tampilan (satu halaman untuk semua peran). Dipakai GitHub Pages, dan isinya sama dengan file **Index** di Apps Script |
+| [manifest.webmanifest](manifest.webmanifest), [sw.js](sw.js), icon-192/512.png | Agar aplikasi bisa dipasang (PWA) dari GitHub Pages |
 | [appsscript.json](appsscript.json) | Manifest Apps Script (zona waktu, Web App) |
 | [INSTALASI.md](INSTALASI.md) | Cara memasang & men-deploy |
 | [PANDUAN.md](PANDUAN.md) | Panduan penggunaan per peran |
@@ -37,27 +38,47 @@ Mendukung dua jenis pertandingan:
 | [STRUKTUR-DATA.md](STRUKTUR-DATA.md) | Tab & kolom di Google Sheet |
 | [CHANGELOG.md](CHANGELOG.md) | Catatan versi |
 
+## Cara kerja
+
+```
+Perangkat (HP/iPad/TV)  →  https://globalsportmanagement.github.io/ASTA-Digital-Scoring/   (tampilan, GitHub Pages)
+                               │  fetch POST {fn, args}
+                               ▼
+                         Google Apps Script Web App /exec   (server: doPost)
+                               │
+                               ▼
+                         Google Sheet   (Event, Partai, Rekap, Log)
+```
+
+Alamat yang dipakai petugas selalu **github.io**. Aplikasi juga bisa dibuka langsung dari link Apps Script `/exec` (tampilan yang sama).
+
 ## Mulai cepat
 
 1. Buat Google Sheet baru (mis. *ASTA Digital Scoring*), salin ID-nya.
-2. Buka **Ekstensi → Apps Script**, buat file `Code.gs` dan `Index.html` (nama file HTML: **Index**), tempel isi `Code.gs` dan `Index.html` dari repositori ini.
+2. Buka **Ekstensi → Apps Script**, buat file `Code.gs` dan `Index.html` (nama file HTML: **Index**), tempel isi `Code.gs` dan `index.html` dari repositori ini.
 3. Isi `SHEET_ID` di bagian atas `Code.gs` (atau biarkan kosong bila script dibuat dari Sheet tersebut).
 4. **Terapkan → Deployment baru → Aplikasi web**, *Jalankan sebagai: Saya*, *Akses: Siapa saja*.
-5. Buka link Web App → **Buat Event**.
+5. Salin link Web App `/exec`, tempel ke `API_URL` di bagian atas `<script>` pada `index.html`.
+6. Aktifkan **Settings → Pages → Deploy from a branch → main / (root)**.
+7. Buka `https://<owner>.github.io/<repo>/` → **Buat Event**.
 
 Detail lengkap: [INSTALASI.md](INSTALASI.md).
 
 ## Link per peran
 
+Alamat utama: **https://globalsportmanagement.github.io/ASTA-Digital-Scoring/**
+
 ```
-/exec                         Halaman awal (Buat / Gabung / Riwayat Event)
-/exec?ev=KODE                 Pilih peran untuk event
-/exec?ev=KODE&role=admin      Admin
-/exec?ev=KODE&role=dewan      Dewan Hakim
-/exec?ev=KODE&role=wasit      Wasit / Juri
-/exec?ev=KODE&role=timer      Time Keeper
-/exec?ev=KODE&role=tv         Monitor / TV (tanpa PIN)
+./                          Halaman awal (Buat / Gabung / Riwayat Event)
+./?ev=KODE                  Pilih peran untuk event
+./?ev=KODE&role=admin       Admin
+./?ev=KODE&role=dewan       Dewan Hakim
+./?ev=KODE&role=wasit       Wasit / Juri
+./?ev=KODE&role=timer       Time Keeper
+./?ev=KODE&role=tv          Monitor / TV (tanpa PIN)
 ```
+
+**Pasang sebagai aplikasi:** iPhone/iPad (Safari) → *Bagikan → Tambah ke Layar Utama*. Android (Chrome) → menu ⋮ → *Instal aplikasi*.
 
 ## Catatan penting
 

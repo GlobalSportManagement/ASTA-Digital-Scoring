@@ -2,35 +2,1149 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ASTA Scoring">
-<meta name="theme-color" content="#111111">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ASTA Digital Scoring</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ASTA Scoring">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#111111">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%;background:#111;overflow:hidden}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
-  #fb{position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:18px/1.5 system-ui,sans-serif;text-align:center;padding:20px}
-  #fb a{color:#fff;background:#e4002b;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;display:inline-block;margin-top:12px}
+:root{--red:#e4002b;--ink:#111;--bg:#fff;--mut:#666;--line:#ddd;--soft:#f3f3f3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:#fff;border-radius:8px;min-height:44px;padding:6px 14px;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select{width:100%;min-height:44px;border:1.5px solid #ccc;border-radius:6px;padding:6px 10px;background:#fff}
+label{font-size:13px;color:var(--mut);display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:0 14px}
+.red{background:var(--red);border-color:var(--red);color:#fff}
+.blk{background:#111;border-color:#111;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hide{display:none!important}
+.scroll{overflow-x:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#111;color:#fff;flex-wrap:wrap}
+.top b{font-stretch:112%;font-size:18px}
+.top .pill{background:var(--red);padding:2px 10px;border-radius:99px;font-size:13px;font-weight:800}
+.top a,.top button{color:#fff;font-size:14px;background:transparent;border:1.5px solid #fff;min-height:36px;padding:4px 10px;border-radius:6px;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;z-index:99;max-width:90vw}
+.toast.err{background:var(--red)}
+.net{font-size:12px;opacity:.75}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
-<div id="fb"><div><b style="font-size:26px">ASTA Digital Scoring</b><br><span style="color:#bbb">Memuat aplikasi…</span><br><a id="open" href="#">Buka langsung</a></div></div>
+<body data-role="<?= role ?>" data-ev="<?= ev ?>" data-url="<?= url ?>">
+
+<!-- ================= HALAMAN AWAL ================= -->
+<style>
+#vHome{min-height:100vh;background:#111;color:#fff;padding:24px 0 40px}
+#vHome h1{font-size:clamp(30px,6vw,52px)}
+#vHome p{color:#bbb;margin:8px 0 0}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:22px}
+.tabs button{background:#1d1d1d;color:#fff;border-color:#444;min-height:64px;font-size:17px;line-height:1.15}
+.tabs button.on{background:var(--red);border-color:var(--red)}
+.panel{background:#fff;color:#111;border-radius:12px;padding:18px;margin-top:14px}
+.panel h2{font-size:22px;margin-bottom:12px}
+.pform{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.evl{display:grid;gap:8px}
+.evl a,.evl button.ev{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;text-align:left;width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:10px;background:#fff;color:#111;text-decoration:none;font-weight:400;min-height:56px}
+.evl b{font-size:18px;font-stretch:108%}
+.evl small{color:#666;display:block}
+.kode{font-weight:900;font-stretch:118%;font-size:22px;letter-spacing:.04em;background:#111;color:#fff;border-radius:8px;padding:2px 10px}
+.st{font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;background:#eee}
+.st.aktif{background:var(--red);color:#fff}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.roles a{display:block;padding:18px;border-radius:10px;text-decoration:none;color:#111;background:#f4f4f4;border-left:10px solid var(--red)}
+.roles a b{display:block;font-size:22px;font-stretch:112%}
+.roles a span{color:#555;font-size:14px}
+.evhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.evhead a{color:#111;font-weight:700}
+.empty{color:#777}
+</style>
+<div id="vHome" class="hide"><div class="wrap">
+  <h1>ASTA Digital Scoring</h1>
+  <p>Seni Tarung Tradisi · skoring digital per event</p>
+  <div id="homeMain">
+    <div class="tabs" id="hTabs"><button data-t="buat">Buat Event</button><button data-t="gabung" class="on">Gabung Event</button><button data-t="riwayat">Riwayat Event</button></div>
+    <div class="panel hide" id="pBuat">
+      <h2>Buat event baru</h2>
+      <div class="pform">
+        <div style="grid-column:1/-1"><label for="bNama">Nama event</label><input id="bNama" placeholder="mis. FORMASPROV Jabar 2026 — Seni Tarung Tradisi"></div>
+        <div><label for="bTgl">Tanggal</label><input id="bTgl" placeholder="mis. 14/12/2026"></div>
+        <div><label for="bTempat">Tempat</label><input id="bTempat" placeholder="mis. Bandung"></div>
+        <div><label for="bJenis">Jenis pertandingan</label><select id="bJenis"><option value="tarung">Tarung (Seni Tarung Tradisi)</option><option value="seni">Seni (Gerak Rasa)</option></select></div>
+        <div id="bFormW" class="hide"><label for="bForm">Form penilaian seni</label><select id="bForm"><option value="gr">Form Penilaian Gerak Rasa (Unsur Gerak & Rasa)</option><option value="mk">Markah Pencak Silat Tradisional (A–H, 3 juri)</option><option value="mk3">Markah 3 form: A Fashion · B Kekayaan jurus · C Entertaint (4 juri)</option></select></div>
+      </div>
+      <label style="margin-bottom:6px">PIN tiap peran untuk event ini — kosongkan agar dibuat otomatis</label>
+      <div class="pform">
+        <div><label for="bpAdmin">PIN Admin</label><input id="bpAdmin" inputmode="numeric" placeholder="otomatis"></div>
+        <div><label for="bpDewan">PIN Dewan Hakim</label><input id="bpDewan" inputmode="numeric" placeholder="otomatis"></div>
+        <div><label for="bpWasit">PIN Wasit / Juri</label><input id="bpWasit" inputmode="numeric" placeholder="otomatis"></div>
+        <div><label for="bpTimer">PIN Time Keeper</label><input id="bpTimer" inputmode="numeric" placeholder="otomatis"></div>
+        <div><label for="bpKoreksi">PIN Koreksi (untuk Dewan)</label><input id="bpKoreksi" inputmode="numeric" placeholder="otomatis"></div>
+      </div>
+      <button class="red" id="bGo">Buat event</button>
+      <div id="bDone"></div>
+    </div>
+    <div class="panel" id="pGabung">
+      <h2>Gabung event</h2>
+      <form class="row" id="gForm" style="margin-bottom:14px"><input id="gKode" placeholder="Kode event (4 angka)" inputmode="numeric" style="flex:1 1 200px;font-size:20px;letter-spacing:4px"><button class="red" type="submit">Gabung</button></form>
+      <label>Event yang sedang berjalan</label>
+      <div class="evl" id="gList"><p class="empty">Memuat…</p></div>
+    </div>
+    <div class="panel hide" id="pRiwayat">
+      <h2>Riwayat event</h2><p style="margin:-6px 0 12px;color:#666;font-size:14px">Rekap event ada di halaman Admin (perlu PIN admin).</p>
+      <div class="evl" id="rList"><p class="empty">Memuat…</p></div>
+    </div>
+  </div>
+  <div id="homeEv" class="hide">
+    <div class="panel">
+      <div class="evhead"><div><span class="kode" id="eKode"></span> <b id="eNama" style="font-size:22px;font-stretch:108%"></b><small id="eSub" style="display:block;color:#666;margin-top:4px"></small></div><a id="eOut" target="_top">← Keluar event</a></div>
+      <h2>Pilih peran perangkat ini</h2>
+      <div class="roles" id="roleLinks"></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- ================= TARIK UNTUK REFRESH ================= -->
+<style>
+#ptr{position:fixed;left:50%;top:0;transform:translate(-50%,-60px);z-index:200;background:#111;color:#fff;border:2px solid #fff;border-radius:99px;padding:8px 16px;font-weight:800;font-size:14px;transition:transform .15s;pointer-events:none;white-space:nowrap}
+#ptr.go{background:var(--red);border-color:var(--red)}
+html,body{overscroll-behavior-y:none}
+</style>
+<div id="ptr">↓ Tarik untuk refresh</div>
+
+<!-- ================= PIN ================= -->
+<style>
+#vPin{min-height:100vh;display:grid;place-items:center;background:#111;padding:20px}
+#vPin form{background:#fff;padding:24px;border-radius:12px;width:min(360px,100%);display:grid;gap:12px}
+#vPin input{font-size:28px;text-align:center;letter-spacing:8px}
+</style>
+<div id="vPin" class="hide"><form id="pinForm">
+  <h2 id="pinTitle">Masuk</h2>
+  <label for="pinIn">Masukkan PIN peran ini</label>
+  <input id="pinIn" type="password" inputmode="numeric" autocomplete="off">
+  <button class="red" type="submit">Masuk</button>
+  <div class="row" style="justify-content:space-between"><a id="pinBack" href="#" target="_top" style="font-size:14px;color:#666">← Pilih peran</a><a class="home" target="_top" style="font-size:14px;color:#666">Keluar ke halaman utama</a></div>
+</form></div>
+
+<!-- ================= WASIT / JURI ================= -->
+<style>
+#vWasit{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;user-select:none;-webkit-user-select:none;overflow:hidden}
+.half{position:relative;border:0;border-radius:0;margin:0;padding:3vh 3vw 15vh;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.6vh;font-weight:400}
+.half.p{background:#fff;color:#000}.half.h{background:#000;color:#fff}
+.half .cn{font-size:clamp(34px,8vw,110px);font-weight:900;line-height:1;letter-spacing:.01em}
+.half .nm{font-size:clamp(17px,2.6vw,34px);font-weight:800;line-height:1.15;max-width:100%;overflow-wrap:anywhere}
+.half .kt{font-size:clamp(13px,1.8vw,22px);opacity:.65;font-weight:600}
+.half .sc{font-size:clamp(110px,24vw,330px);font-weight:900;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.half .rd{font-size:clamp(13px,1.6vw,18px);opacity:.6;font-weight:700}
+.half .pc{width:min(72%,340px);margin-top:1vh}
+.half .pc b{display:block;font-size:clamp(22px,3.4vw,44px);font-weight:900;color:#1a73e8}
+.half .bar{height:12px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
+.half .bar i{display:block;height:100%;width:0;background:#1a73e8;transition:width .3s}
+.half{touch-action:none}
+.half .hint{font-size:clamp(11px,1.3vw,14px);opacity:.45;font-weight:600;margin-top:.4vh}
+.half.up{animation:upf .35s}
+@keyframes upf{from{box-shadow:inset 0 0 0 14px #1a73e8}}
+.half:active{filter:brightness(.92)}.half.h:active{filter:brightness(1.6)}
+.half.fl{animation:flp .25s}
+@keyframes flp{from{box-shadow:inset 0 0 0 14px var(--red)}}
+.half:disabled{opacity:1}
+.wtop{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--red);color:#fff;border-radius:99px;padding:5px 14px;font-weight:800;font-size:14px;white-space:nowrap;z-index:3;pointer-events:none}
+.wtop span{font-variant-numeric:tabular-nums}
+.fab{position:absolute;top:10px;z-index:5!important;width:64px;height:64px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:34px;line-height:1;z-index:3}
+.p3{position:absolute;bottom:3vh;width:clamp(78px,9vw,120px);height:clamp(78px,9vw,120px);border-radius:50%;padding:0;font-size:clamp(28px,3.4vw,44px);font-weight:900;z-index:3;display:grid;place-items:center}
+.p3.p{left:2.5vw;background:#fff;color:#000;border:4px solid #000}
+.p3.h{right:2.5vw;background:#000;color:#fff;border:4px solid #fff}
+.p3:active{transform:scale(.94);background:var(--red);color:#fff;border-color:var(--red)}
+.fab.r{right:12px;width:52px;height:52px;background:#fff;color:#000;border:4px solid #000;font-size:28px;letter-spacing:2px}
+.tlock{position:absolute;inset:0;z-index:4;display:grid;place-content:center;text-align:center;gap:6px;background:rgba(80,80,80,.55);color:#fff;pointer-events:auto;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.tlock b{font-size:clamp(26px,4vw,48px);font-weight:900;background:#111;padding:8px 22px;border-radius:12px}
+.tlock span{font-size:clamp(14px,1.8vw,20px);font-weight:700;background:#111;padding:4px 14px;border-radius:8px;justify-self:center}
+.grace{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:3;background:#f5a623;color:#111;font-weight:800;padding:8px 18px;border-radius:99px;white-space:nowrap}
+.grace b{font-size:1.3em}
+.wlock{position:absolute;left:0;right:0;bottom:0;background:var(--red);color:#fff;text-align:center;font-weight:800;padding:10px;z-index:2}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:end center;z-index:5}
+.sheet>div{background:#fff;color:#111;width:min(820px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.sheet h3{font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet .col{border:2px solid #111;border-radius:10px;padding:10px;display:grid;gap:6px;align-content:start}
+.sheet .col.h{background:#111;color:#fff}
+.sheet .col.h button{background:#111;color:#fff;border-color:#fff}
+.sheet .col button{display:flex;justify-content:space-between;gap:6px;text-align:left;border-width:1.5px;min-height:48px;line-height:1.15}
+.sheet .col button.neg{color:var(--red);border-color:var(--red)}.sheet .col.h button.neg{color:#ff6b84;border-color:#ff6b84}
+.sheet .col b{flex:none}
+.jsel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.jsel button.on{background:#111;color:#fff}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.mgrid button,.mgrid a{justify-content:flex-start;text-align:left;min-height:52px}
+.nb{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:2px solid #111;border-radius:8px;color:#111;text-decoration:none;font-weight:700}
+.seat{position:absolute;inset:0;background:#111;color:#fff;display:grid;place-items:center;z-index:6;padding:20px;text-align:center}
+.seat h2{font-size:clamp(26px,4vw,40px)}.seat p{color:#bbb;max-width:520px;margin:8px auto 18px}
+.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(720px,90vw)}
+.seats button{min-height:130px;font-size:28px;font-weight:900;background:#fff;color:#111;border:0;border-radius:14px;display:grid;place-content:center;gap:4px}
+.seats button small{font-size:15px;font-weight:600;color:#555}
+.seats button:disabled{background:#333;color:#888;opacity:1}.seats button:disabled small{color:#888}
+.seat .nb{border-color:#fff;color:#fff}
+.mylog{border:1px solid var(--line);border-radius:8px;max-height:34vh;overflow:auto;margin-top:10px}
+.mylog div{display:flex;gap:10px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.mylog div span:last-child{margin-left:auto;font-weight:700}
+.undoT{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);background:#111;color:#fff;border:2px solid #fff;border-radius:99px;padding:6px 8px 6px 16px;display:flex;gap:10px;align-items:center;font-weight:700;z-index:4;white-space:nowrap}
+.undoT button{min-height:36px;background:var(--red);border-color:var(--red);color:#fff;border-radius:99px;padding:2px 12px}
+@media (orientation:portrait){.p3{bottom:auto;width:84px;height:84px;font-size:32px}.p3.p{left:auto;right:4vw;top:calc(25% - 42px)}.p3.h{right:4vw;top:calc(75% - 42px)}.fab.r{top:auto;bottom:12px}#vWasit{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.half{padding:5vh 4vw 4vh}.half.p{padding-top:7vh}.half.h{padding-bottom:11vh}.half .sc{font-size:clamp(90px,26vh,260px)}.half .cn{font-size:clamp(30px,6vh,70px)}}
+</style>
+<div id="vWasit" class="hide">
+  <div class="wtop"><span id="wJ">Juri –</span>·<span id="wRd"></span><span id="wTm">2:00</span></div>
+  <button class="half p" id="hP" data-c="p"><div class="cn">PUTIH</div><div class="nm" id="nP"></div><div class="kt" id="kP"></div><div class="sc" id="sP">0</div><div class="rd" id="rP"></div><div class="pc"><b id="pP">0%</b><div class="bar"><i id="bP"></i></div></div><div class="hint">ketuk +1 · usap ke atas −1</div></button>
+  <button class="half h" id="hH" data-c="h"><div class="cn">HITAM</div><div class="nm" id="nH"></div><div class="kt" id="kH"></div><div class="sc" id="sH">0</div><div class="rd" id="rH"></div><div class="pc"><b id="pH">0%</b><div class="bar"><i id="bH"></i></div></div><div class="hint">ketuk +1 · usap ke atas −1</div></button>
+  <button class="p3 p" id="w3P" aria-label="+3 Putih">+3</button>
+  <button class="p3 h" id="w3H" aria-label="+3 Hitam">+3</button>
+  <button class="fab r" id="wMenu" aria-label="Menu">•••</button>
+  <div class="wlock hide" id="wLocked">Keputusan sudah diumumkan — nilai terkunci</div>
+  <div class="tlock hide" id="wTL"><b id="wTLt">Input terkunci</b><span id="wTLs"></span></div>
+  <div class="grace hide" id="wGr">Waktu habis · input ditutup dalam <b id="wGrN">15</b> dtk</div>
+  <div class="undoT hide" id="wUndoT"><span id="wUndoTxt"></span><button id="wUndoBtn">Batalkan</button></div>
+  <div class="seat hide" id="wSeat"><div>
+    <h2>Pilih posisi juri</h2>
+    <p>Pilih sekali saja. Posisi yang sudah dipilih terkunci untuk perangkat ini dan tidak bisa dipilih perangkat lain.</p>
+    <div class="seats" id="wSeats"></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><a class="back nb" target="_top">← Pilih peran</a><a class="home nb" target="_top">Keluar</a></div>
+  </div></div>
+  <div class="sheet hide" id="wMenuS"><div>
+    <h3><span>Menu juri</span><button id="wMenuX">Tutup</button></h3>
+    <p id="wSeatInfo" style="margin:0 0 12px;font-weight:700"></p>
+    <div class="mgrid">
+      <button id="wUndo">↶ Batalkan input terakhir</button>
+      <button id="wReset">⟲ Reset nilai saya di ronde ini</button>
+      <button id="wRefresh">↻ Muat ulang data</button>
+      <button id="wFs">⛶ Layar penuh</button>
+      <a class="back nb" target="_top">← Pilih peran</a>
+      <a class="home nb" target="_top">⎋ Keluar</a>
+    </div>
+    <p style="margin:10px 0 0;font-size:13px;color:#666">Input terkunci mulai 15 detik setelah waktu ronde habis, dan terbuka lagi saat ronde berikutnya disiapkan/dimulai. <span class="net" id="wNet"></span></p>
+    <div class="mylog" id="wLog"></div>
+  </div></div>
+</div>
+
+<!-- ================= TIME KEEPER ================= -->
+<style>
+#vTimer{min-height:100vh;background:#111;color:#fff}
+.tk{display:grid;gap:14px;padding:16px 14px;text-align:center}
+.tk .ph{font-weight:800;font-stretch:125%;color:var(--red);font-size:20px}
+.tk .rd{font-size:clamp(24px,5vw,40px);font-weight:900;font-stretch:112%}
+.tk .t{font-size:clamp(90px,24vw,220px);font-weight:900;font-stretch:112%;line-height:.95;font-variant-numeric:tabular-nums}
+.tk .main{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tk .main button{min-height:84px;font-size:26px;font-stretch:112%}
+.tk .go{background:#1db954;border-color:#1db954;color:#fff}
+.tk .ti{background:var(--red);border-color:var(--red);color:#fff}
+.tk .sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tk .sec button{background:#222;color:#fff;border-color:#555}
+.tk .lk{font-size:28px;font-weight:900;min-height:36px}
+</style>
+<div id="vTimer" class="hide">
+  <div class="top"><div class="row"><span class="pill">TIME KEEPER</span><b id="tPartai"></b></div><div class="row"><span class="net" id="tNet"></span><a class="back" target="_top">← Pilih peran</a><a class="home" target="_top">Keluar</a></div></div>
+  <div class="tk">
+    <div class="ph" id="tPh">SIAP</div>
+    <div class="rd" id="tRd">RONDE 1</div>
+    <div class="t" id="tTm">2:00</div>
+    <div class="lk" id="tLk"></div>
+    <div class="main"><button class="go" id="tGo">TARUNG</button><button class="ti" id="tTi">TI (STOP)</button></div>
+    <div class="sec">
+      <button id="tLock">Hitung kuncian 10 dtk</button>
+      <button id="tPrev">◂ Ronde sebelumnya</button>
+      <button id="tNext">Ronde berikutnya ▸</button>
+      <button id="tReset">Ulang waktu ronde</button>
+      <button id="tExtra">+ Ronde tambahan</button>
+      <button id="tGong">Bunyikan gong</button>
+      <button id="tSnd">Suara: AKTIF</button>
+    </div>
+    <div style="font-size:13px;color:#999">Spasi = TARUNG / TI. Istirahat berjalan otomatis setelah ronde habis; tekan TARUNG untuk mulai ronde berikutnya.</div>
+  </div>
+</div>
+
+<!-- ================= DEWAN HAKIM ================= -->
+<style>
+#vDewan{background:#f4f5f7;min-height:100vh;padding-bottom:40px}
+#vDewan .wrap{display:grid;gap:14px;padding-top:14px}
+#vDewan h2{font-size:20px;margin-bottom:12px}
+.dlive{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.dlive>div{padding:12px 14px}
+.dlive .p{background:#fff}.dlive .h{background:#111;color:#fff;text-align:right}
+.dlive .nm{font-weight:800;font-size:20px;font-stretch:108%}
+.dlive .kt{font-size:13px;opacity:.65}
+.dlive .ck{background:var(--red);color:#fff;text-align:center;display:grid;place-content:center}
+.dlive .ck b{font-size:42px;font-stretch:112%;font-variant-numeric:tabular-nums;line-height:1}
+.dcard{background:#fff;border:1px solid #e1e4e8;border-radius:12px;padding:16px}
+.ovr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.ovr .n{font-size:clamp(40px,7vw,64px);font-weight:900;font-stretch:112%;line-height:1;font-variant-numeric:tabular-nums}
+.ovr .n small{display:block;font-size:13px;font-weight:700;color:#666;font-stretch:100%}
+.ovr .h{text-align:right}
+.sbar{display:flex;height:34px;border:2px solid #111;border-radius:8px;overflow:hidden;font-weight:900;font-size:15px}
+.sbar i{display:flex;align-items:center;font-style:normal;padding:0 10px;white-space:nowrap;transition:width .3s;min-width:0;overflow:hidden}
+.sbar i.p{background:#fff;color:#111}.sbar i.e{background:#eceef1;color:#888;justify-content:center;font-weight:600}.sbar i.h{background:#111;color:#fff;justify-content:flex-end}
+.rrs{display:grid;gap:8px;margin-top:16px}
+.rr{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.rr b{font-size:15px}.rr .v{font-size:20px;font-weight:900;text-align:center}
+.rr .sbar{height:26px;font-size:13px;border-width:1.5px}
+.jt{width:100%;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums}
+.jt th{font-size:13px;color:#555;padding:6px 8px;border-bottom:2px solid #e1e4e8;text-align:center}
+.jt td{padding:8px;border-bottom:1px solid #eceef1;text-align:center;font-size:16px}
+.jt td:first-child,.jt th:first-child{text-align:left}
+.jt td.c{font-weight:800}
+.pk{display:inline-block;border-radius:6px;padding:2px 10px;font-weight:800;font-size:13px;border:1.5px solid #111}
+.pk.p{background:#fff;color:#111}.pk.h{background:#111;color:#fff}.pk.s{background:#eee;border-color:#ccc}
+.verdict{font-size:clamp(22px,4vw,32px);font-weight:900;font-stretch:112%;margin:4px 0 12px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:700;margin-top:14px}
+.sw input{width:28px;min-height:28px}
+.pen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pen>div{border:2px solid #111;border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pen>div.h{background:#111;color:#fff}
+.pen>div b{grid-column:1/-1}
+.pen button{color:var(--red);border-color:var(--red);font-size:20px}
+.pen>div.h button{background:#111;color:#ff6b84;border-color:#ff6b84}
+.plist{margin-top:10px;font-size:14px;color:#444}
+.logs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.logs .c{border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto}
+.logs .c h3{font-size:15px;padding:8px 10px;background:var(--soft);position:sticky;top:0}
+.logs .c div{display:flex;gap:8px;align-items:center;padding:4px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.logs .c div b{margin-left:auto}
+.logs .c button{min-height:30px;padding:0 8px;border-width:1px;font-size:13px}
+.kor{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end;margin-top:12px}
+.lockbox{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lockbox input{max-width:200px;letter-spacing:6px;text-align:center}
+details summary{cursor:pointer;font-weight:700;margin-top:6px}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+@media(max-width:600px){.pen{grid-template-columns:1fr}.ovr{grid-template-columns:1fr 1fr}.ovr .sbar{grid-column:1/-1;grid-row:2}}
+</style>
+<div id="vDewan" class="hide">
+  <div class="top"><div class="row"><span class="pill">DEWAN HAKIM</span><b id="dPartai"></b></div><div class="row"><span class="net" id="dNet"></span><a class="back" target="_top">← Pilih peran</a><a class="home" target="_top">Keluar</a></div></div>
+  <div class="dlive">
+    <div class="p"><div style="font-size:12px;font-weight:800;color:var(--red)">SUDUT PUTIH</div><div class="nm" id="dNp">–</div><div class="kt" id="dKp"></div></div>
+    <div class="ck"><span id="dPh" style="font-size:12px;font-weight:800">SIAP</span><b id="dTm">2:00</b><span id="dRd" style="font-size:14px;font-weight:700"></span></div>
+    <div class="h"><div style="font-size:12px;font-weight:800">SUDUT HITAM</div><div class="nm" id="dNh">–</div><div class="kt" id="dKh"></div></div>
+  </div>
+  <div class="wrap">
+    <div class="dcard">
+      <h2>Rekap nilai</h2>
+      <div class="ovr"><div class="n"><small>Total Putih</small><span id="oP">0</span></div><div class="sbar" id="oBar"></div><div class="n h"><small>Total Hitam</small><span id="oH">0</span></div></div>
+      <div class="rrs" id="dRounds"></div>
+      <div class="scroll"><table class="jt" id="dJuri"></table></div>
+    </div>
+    <div class="dcard">
+      <h2>Keputusan khusus</h2>
+      <p style="font-size:14px;color:#555;margin:-4px 0 8px">Hasil normal dihitung otomatis dari suara juri dan diumumkan oleh Admin. Isi bagian ini hanya bila partai berakhir dengan KO, undur diri, wasit hentikan, atau diskualifikasi.</p>
+      <p style="margin:0 0 8px">Hasil saat ini: <b id="dVerdict">–</b></p>
+      <div class="dec">
+        <div><label for="dType">Jenis keputusan</label><select id="dType">
+          <option value="AUTO">Otomatis dari angka juri (M.A)</option>
+          <option value="KO">Menang roboh / kuncian tap (KO)</option>
+          <option value="UD">Lawan undur diri (UD)</option>
+          <option value="WHT">Wasit hentikan tarung (WHT)</option>
+          <option value="MD">Menang diskualifikasi (MD)</option>
+          <option value="TT">Tidak ada pertarungan (TT)</option></select></div>
+        <div><label for="dWin">Pemenang</label><select id="dWin"><option value="p">Sudut Putih</option><option value="h">Sudut Hitam</option><option value="-">Tidak ada pemenang</option></select></div>
+        <div><label for="dNote">Keterangan</label><input id="dNote" placeholder="mis. KO ronde 2"></div>
+      </div>
+    </div>
+    <div class="dcard">
+      <h2>Pengurangan nilai (pelanggaran)</h2>
+      <div class="pen" id="dPen">
+        <div class="p"><b>Putih</b><button data-c="p" data-v="-1">−1</button><button data-c="p" data-v="-2">−2</button><button data-c="p" data-v="-5">−5</button></div>
+        <div class="h"><b>Hitam</b><button data-c="h" data-v="-1">−1</button><button data-c="h" data-v="-2">−2</button><button data-c="h" data-v="-5">−5</button></div>
+      </div>
+      <div class="plist" id="dPenList"></div>
+      <p style="font-size:13px;color:#666;margin:8px 0 0">Berlaku untuk nilai ketiga juri, di ronde yang sedang berjalan. Pengurangan yang salah dihapus lewat Koreksi.</p>
+    </div>
+    <div class="dcard">
+      <h2>Koreksi input juri</h2>
+      <div id="kLocked"><form class="lockbox" id="kForm"><span>🔒 Terkunci. Masukkan PIN koreksi dari Admin:</span><input id="kPin" type="password" inputmode="numeric" autocomplete="off"><button class="blk" type="submit">Buka</button></form></div>
+      <div id="kOpen" class="hide">
+        <div class="row" style="margin-bottom:10px"><span style="color:#666;font-size:14px">Setiap koreksi tercatat di Google Sheet (tab Log Koreksi).</span><button id="kLock" style="margin-left:auto">Kunci lagi</button></div>
+        <div class="logs" id="dLogs"></div>
+        <div class="kor">
+          <div><label for="kJ">Juri</label><select id="kJ"><option value="0">Juri 1</option><option value="1">Juri 2</option><option value="2">Juri 3</option></select></div>
+          <div><label for="kC">Sudut</label><select id="kC"><option value="p">Putih</option><option value="h">Hitam</option></select></div>
+          <button data-k="1">+1</button><button data-k="3">+3</button><button data-k="-1">−1</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ADMIN ================= -->
+<style>
+#vAdmin{min-height:100vh;background:#f4f5f7;color:#111;padding-bottom:40px}
+#vAdmin .wrap{display:grid;gap:14px}
+.ahd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:18px}
+.ahd h1{font-size:clamp(24px,4vw,34px)}
+.ahd .row a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid #d5d8de;border-radius:8px;background:#fff;color:#111;text-decoration:none;font-weight:700}
+.abar{background:#0d1117;color:#fff;border-radius:12px;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.abar .em{color:#9aa3ad}
+.abar b{font-size:20px;font-stretch:108%}
+.abar .vs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.abar .cp{background:#fff;color:#111;border-radius:6px;padding:2px 10px;font-weight:800}
+.abar .ch{background:#000;color:#fff;border:1.5px solid #fff;border-radius:6px;padding:2px 10px;font-weight:800}
+.card{background:#fff;border:1px solid #e1e4e8;border-radius:12px;padding:16px}
+.card h2{font-size:18px;margin-bottom:12px}
+.aform{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.aform input{background:#f4f5f7}
+.aform .p{border-left:6px solid #ccc;padding-left:8px}.aform .h{border-left:6px solid #111;padding-left:8px}
+.alist{width:100%;border-collapse:collapse}
+.alist th{font-size:13px;color:#555;text-align:left;padding:8px;border-bottom:2px solid #e1e4e8}
+.alist td{padding:8px;border-bottom:1px solid #eceef1;vertical-align:middle}
+.alist td small{display:block;color:#666}
+.alist tr.on{background:#fff4f6}
+.badge{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;background:#eceef1}
+.badge.aktif{background:var(--red);color:#fff}.badge.selesai{background:#111;color:#fff}
+.alist .act{display:flex;gap:6px;flex-wrap:wrap}
+.alist .act button{min-height:38px;padding:4px 12px;border:1.5px solid #d5d8de;font-weight:700}
+.alist .act button.go{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<div id="vAdmin" class="hide"><div class="wrap">
+  <div class="ahd"><h1 id="aTitle">Event ASTA</h1><div class="row"><span class="net" id="aNet" style="color:#666"></span><a id="aTv" target="_blank">Layar TV ↗</a><a href="#rKpi" id="aRw">Riwayat & rekap ↓</a><a id="aDw" target="_blank">Dewan Hakim ↗</a><a class="back" target="_top">← Pilih peran</a><a class="home" target="_top">Keluar</a></div></div>
+  <div class="abar" id="aBar"><span class="em">Belum ada partai aktif. Tekan “Aktifkan” pada daftar partai.</span></div>
+  <div class="card hide" id="aCfg"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Waktu partai yang sedang main</h2><span id="aCfgNow" style="color:#555"></span></div>
+    <p style="margin:6px 0 10px;color:#555;font-size:14px">Ubah hanya bila partai ini perlu waktu berbeda dari bawaan event. Langsung berlaku di Time Keeper, juri, dan TV.</p>
+    <div class="aform"><div><label for="cRounds">Jumlah ronde</label><input id="cRounds" type="number" min="1" max="5"></div><div><label for="cDur">Durasi ronde (detik)</label><input id="cDur" type="number" min="30" step="10"></div><div><label for="cRest">Istirahat (detik)</label><input id="cRest" type="number" min="0" step="10"></div></div>
+    <div class="row" style="margin-top:10px"><button id="cSave">Terapkan ke partai ini</button><button id="cDef">Kembalikan ke bawaan event</button></div></div>
+  <div class="card hide" id="aDecS">
+    <h2>Nilai peserta (otomatis)</h2>
+    <div class="rkpi" id="aSJ" style="margin-bottom:12px"></div>
+    <div class="verdict" id="aSV" style="font-size:clamp(22px,4vw,34px);font-weight:900;font-stretch:112%;margin:0 0 12px">–</div>
+    <div class="row"><button class="red" id="aSAnn">Umumkan ke TV & simpan</button><button id="aSUn">Batalkan pengumuman</button></div>
+    <p style="font-size:13px;color:#666;margin:10px 0 0" id="aSHint"></p>
+  </div>
+  <div class="card hide" id="aDec">
+    <h2>Keputusan (otomatis)</h2>
+    <div class="verdict" id="aVerdict" style="font-size:clamp(22px,4vw,34px);font-weight:900;font-stretch:112%;margin:0 0 12px">–</div>
+    <div class="row">
+      <button class="red" id="aAnn">Umumkan ke TV & kunci nilai</button>
+      <button id="aUnann">Batalkan pengumuman</button>
+      <button id="aCopy">Salin hasil</button>
+      <button id="aSave">Simpan ulang ke Sheet</button>
+    </div>
+    <label class="sw"><input type="checkbox" id="aShow"> Tampilkan nilai di Monitor/TV sebelum diumumkan</label>
+    <p style="font-size:13px;color:#666;margin:10px 0 0">Pemenang dihitung otomatis dari suara terbanyak 3 juri, atau dari keputusan khusus yang diisi Dewan Hakim. Saat diumumkan, rekap tersimpan ke Google Sheet.</p>
+  </div>
+  <div class="card"><h2>Event · kode <span class="kode" id="aKode"></span> <span class="st" id="aStat" style="vertical-align:middle"></span></h2>
+    <p style="margin:-4px 0 10px;color:#555;font-size:14px">Perangkat lain bergabung lewat “Gabung Event” dengan kode ini.</p>
+    <div class="aform"><div style="grid-column:span 2"><label for="aEv">Nama event</label><input id="aEv"></div><div><label for="aTgl">Tanggal</label><input id="aTgl"></div><div><label for="aTmp">Tempat</label><input id="aTmp"></div></div>
+    <h3 style="font-size:15px;margin:14px 0 6px">Waktu bawaan untuk semua partai</h3>
+    <div class="aform"><div><label for="eRounds">Jumlah ronde</label><input id="eRounds" type="number" min="1" max="5"></div><div><label for="eDur">Durasi ronde (detik)</label><input id="eDur" type="number" min="30" step="10"></div><div><label for="eRest">Istirahat (detik)</label><input id="eRest" type="number" min="0" step="10"></div></div>
+    <div class="row" style="margin-top:10px"><button id="aEvB">Simpan info event</button><button id="aClose">Tutup event</button></div></div>
+  <div class="card"><h2>PIN peran event ini</h2>
+    <p style="margin:-4px 0 10px;color:#555;font-size:14px">PIN berlaku hanya untuk event ini. 4–8 angka, tiap peran berbeda. Perangkat yang sudah masuk tetap masuk sampai PIN-nya diganti.</p>
+    <div class="aform"><div><label for="apAdmin">Admin</label><input id="apAdmin" inputmode="numeric"></div><div><label for="apDewan">Dewan Hakim</label><input id="apDewan" inputmode="numeric"></div><div><label for="apWasit">Wasit / Juri</label><input id="apWasit" inputmode="numeric"></div><div><label for="apTimer">Time Keeper</label><input id="apTimer" inputmode="numeric"></div><div><label for="apKoreksi">Koreksi (diberikan ke Dewan)</label><input id="apKoreksi" inputmode="numeric"></div></div>
+    <div class="row" style="margin-top:10px"><button id="apSave">Simpan PIN</button></div></div>
+  <div class="card"><h2>Wasit & juri yang bertugas</h2>
+    <p style="margin:-4px 0 10px;color:#555;font-size:14px">Tampil di layar juri, Dewan, TV, dan rekap. Tetap terpakai saat partai berganti.</p>
+    <div class="aform"><div><label for="oW">Wasit</label><input id="oW"></div><div><label for="oJ0">Juri 1</label><input id="oJ0"></div><div><label for="oJ1">Juri 2</label><input id="oJ1"></div><div><label for="oJ2">Juri 3</label><input id="oJ2"></div><div><label for="oJ3">Juri 4 (seni markah)</label><input id="oJ3"></div></div>
+    <div class="row" style="margin-top:10px"><button id="oSave">Simpan petugas</button></div>
+    <h2 style="margin-top:16px">Perangkat juri</h2><div class="row" id="oSeats"></div></div>
+  <div class="card">
+    <h2 id="aFormT">Tambah partai</h2>
+    <div class="aform">
+      <div><label for="aNo">No partai (kosong = otomatis)</label><input id="aNo" inputmode="numeric"></div>
+      <div><label for="aKelas">Kelas</label><input id="aKelas" placeholder="mis. Under 56 kg Senior Putra"></div>
+      <div class="p"><label for="aPn">Sudut putih (nama atlet)</label><input id="aPn"></div>
+      <div class="p"><label for="aPs">Kontingen putih</label><input id="aPs" placeholder="daerah/kota/kab"></div>
+      <div class="h"><label for="aHn">Sudut hitam (nama atlet)</label><input id="aHn"></div>
+      <div class="h"><label for="aHs">Kontingen hitam</label><input id="aHs" placeholder="daerah/kota/kab"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="blk" id="aAdd">Tambah partai</button><button id="aCancel" class="hide">Batal ubah</button></div>
+  </div>
+  <div class="card">
+    <h2>Daftar partai</h2>
+    <div class="scroll"><table class="alist"><thead id="aHead"><tr><th>No</th><th>Sudut putih</th><th>Sudut hitam</th><th>Kelas</th><th>Status</th><th>Hasil</th><th></th></tr></thead><tbody id="aList"></tbody></table></div>
+    <div class="row" style="margin-top:12px"><button id="aReset">Reset skor partai aktif</button><button id="aRef">Muat ulang daftar</button></div>
+  </div>
+  <div class="ahd" style="padding-top:10px"><h1 style="font-size:26px">Riwayat & rekap event</h1><div class="row"><a id="rSheet" target="_blank">Buka Google Sheet ↗</a></div></div>
+  <div class="rkpi" id="rKpi"></div>
+  <div class="card"><h2 id="rKontT">Rekap per kontingen</h2><div class="scroll"><table class="rt" id="rKont"></table></div></div>
+  <div class="card"><h2 id="rPartaiT">Hasil per pertandingan</h2><div class="scroll"><table class="rt" id="rPartai"></table></div></div>
+</div></div>
+
+<!-- ================= RIWAYAT EVENT ================= -->
+<style>
+#vRiw{min-height:100vh;background:#f4f5f7;color:#111;padding-bottom:40px}
+#vRiw .wrap{display:grid;gap:14px}
+.rkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rkpi div{background:#fff;border:1px solid #e1e4e8;border-radius:12px;padding:14px}
+.rkpi b{display:block;font-size:40px;font-weight:900;font-stretch:112%;line-height:1}
+.rkpi span{font-size:13px;color:#555}
+.rt{width:100%;border-collapse:collapse}
+.rt th{font-size:13px;color:#555;text-align:left;padding:8px;border-bottom:2px solid #e1e4e8}
+.rt td{padding:8px;border-bottom:1px solid #eceef1;vertical-align:top}
+.rt td small{display:block;color:#666}
+.rt td.win{font-weight:800}
+.rt td.win::after{content:" ✓";color:var(--red)}
+.kbar{height:10px;background:var(--red);border-radius:99px;min-width:2px}
+</style>
+
+<!-- ================= MONITOR / TV ================= -->
+<style>
+#vTv{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 120% at 0 0,#1c1c1c 0,#0a0a0a 55%,#2a0710 100%);color:#fff;font-size:min(1vw,1.5vh);display:flex;flex-direction:column;justify-content:center;gap:1.2em;padding:2.5vh 3vw}
+.tvh{background:#000;text-align:center;padding:.9em 1em .7em;border-bottom:.35em solid var(--red)}
+.tvh b{display:block;font-size:3.6em;font-weight:900;font-stretch:118%;font-style:italic;line-height:1}
+.tvh span{font-size:1.7em;opacity:.75;font-weight:700}
+.tvc{display:flex;justify-content:space-between;align-items:center;border:.4em solid var(--red);background:#050505;padding:1.4em 3.4em}
+.tvc .r b{display:block;font-size:6em;font-weight:900;font-stretch:125%;letter-spacing:.04em;color:#fff;line-height:1}
+.tvc .r span{font-size:2.4em;color:var(--red);font-weight:800}
+.tvc .t{font-size:11.5em;font-weight:900;font-stretch:118%;line-height:.9;font-variant-numeric:tabular-nums}
+.tvc .t.low{color:var(--red)}
+.tvr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2em;padding:1.6em 2.4em}
+.tvr.p{background:#fff;color:#111}
+.tvr.h{background:#000;color:#fff;border:.25em solid #fff}
+.tvr .who small{display:block;font-size:1.8em;font-weight:800;letter-spacing:.08em}
+.tvr.p .who small{color:var(--red)}
+.tvr .who b{display:block;font-size:4.4em;font-weight:900;font-stretch:110%;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvr .who span{font-size:2.2em;opacity:.7;font-weight:700}
+.tvr .bx{display:flex;gap:1em}
+.tvr .bx div{width:8.5em;border-radius:.6em;text-align:center;padding:.6em 0 .8em}
+.tvr.p .bx div{background:#e9e9e9}.tvr.h .bx div{background:#1e1e1e}
+.tvr .bx div.tot{background:var(--red)!important;color:#fff;width:10em}
+.tvr .bx small{display:block;font-size:1.9em;font-weight:800;opacity:.75}
+.tvr .bx b{display:block;font-size:4.6em;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.tvf{border-top:.35em solid var(--red);background:rgba(0,0,0,.5);padding:.6em 1.4em;font-size:1.7em;display:flex;justify-content:space-between;gap:1em;min-height:2.6em}
+.tvlk{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.72);text-align:center}
+.tvlk b{font-size:30em;font-weight:900;line-height:1;color:var(--red)}
+.tvlk span{display:block;font-size:4em;font-weight:900}
+.tvann{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.86);text-align:center;padding:3vw}
+.tvann .box{padding:3em 5em;border-radius:1em}
+.tvann .box.p{background:#fff;color:#111}.tvann .box.h{background:#000;color:#fff;border:.4em solid #fff}.tvann .box.n{background:#333;color:#fff}
+.tvann small{font-size:2.6em;font-weight:800;color:var(--red)}
+.tvann b{display:block;font-size:7em;font-weight:900;font-stretch:110%;line-height:1.05}
+.tvann span{display:block;font-size:2.6em;font-weight:700;margin-top:.4em}
+.tvbtn{position:absolute;right:1vw;bottom:1vw;display:flex;gap:8px;opacity:.25;transition:opacity .3s}
+.tvbtn:hover,.tvbtn:focus-within{opacity:1}
+.tvbtn button,.tvbtn a{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.4);font-size:14px;border-radius:8px;min-height:44px;padding:6px 14px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+@media (max-aspect-ratio:1/1){#vTv{font-size:1.6vw}.tvr{grid-template-columns:1fr}}
+</style>
+<div id="vTv" class="hide">
+  <div class="tvh"><b id="vTitle">–</b><span id="vSub"></span></div>
+  <div class="tvc"><div class="r"><b id="vRd">RONDE 1</b><span id="vPh">Siap dimulai</span></div><div class="t" id="vTm">2:00</div></div>
+  <div class="tvr p"><div class="who"><small>SUDUT PUTIH</small><b id="vNp">–</b><span id="vSp"></span></div><div class="bx" id="vBp"></div></div>
+  <div class="tvr h"><div class="who"><small>SUDUT HITAM</small><b id="vNh">–</b><span id="vSh"></span></div><div class="bx" id="vBh"></div></div>
+  <div class="tvf"><span id="vF1"></span><span id="vF2"></span></div>
+  <div class="tvlk hide" id="vLk"><div><span>KUNCIAN</span><b id="vLkN">0</b></div></div>
+  <div class="tvann hide" id="vAnn"><div class="box" id="vAnnBox"><small>PEMENANG</small><b id="vAnnN"></b><span id="vAnnT"></span></div></div>
+  <div class="tvbtn"><button id="vSnd">Aktifkan suara gong</button><button id="vFs">Layar penuh</button><a class="back" target="_top">← Pilih peran</a><a class="home" target="_top">Keluar</a></div>
+</div>
+
+<!-- ================= SENI: JURI ================= -->
+<style>
+#vJS{min-height:100vh;background:#f4f5f7;padding-bottom:110px}
+.jsTop{position:sticky;top:0;z-index:5;background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.jsTop a{color:#fff;font-size:14px;border:1.5px solid #fff;border-radius:6px;padding:4px 10px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.jsTop .who b{font-size:20px;font-stretch:108%}.jsTop .who small{display:block;opacity:.7}
+.chipT{font-variant-numeric:tabular-nums;font-weight:900;font-size:26px;padding:2px 14px;border-radius:10px;background:#333}
+.chipT.ok{background:#1db954}.chipT.bad{background:var(--red)}
+.sec{background:#fff;border:1px solid #e1e4e8;border-radius:12px;margin:12px 14px 0;overflow:hidden}
+.sec h3{background:#111;color:#fff;padding:8px 14px;font-size:15px;display:flex;justify-content:space-between}
+.it{display:grid;grid-template-columns:minmax(140px,1.1fr) minmax(0,3fr) 54px;gap:10px;align-items:center;padding:8px 14px;border-top:1px solid #eceef1}
+.it .l{font-weight:700;line-height:1.2}.it .l small{display:block;color:#777;font-weight:500}
+.it .o{display:flex;flex-wrap:wrap;gap:6px}
+.it .o button{min-width:48px;min-height:46px;padding:4px 10px;border:1.5px solid #c8ccd2;border-radius:8px;font-weight:800;background:#fff;color:#111;font-size:16px;line-height:1.1}
+.it .o button small{display:block;font-size:11px;font-weight:600;color:#777}
+.it .o button.on{background:#111;color:#fff;border-color:#111}.it .o button.on small{color:#ccc}
+.it .v{font-size:24px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.pickb{min-height:36px;min-width:52px;padding:2px 10px;border:1.5px solid #c8ccd2;border-radius:8px;font-weight:800;background:#fff}.pickb.on{background:var(--red);border-color:var(--red);color:#fff}
+.gband{margin:16px 14px 0;padding:10px 14px;border-radius:12px;background:var(--red);color:#fff;display:flex;justify-content:space-between;align-items:center}.gband b{font-size:18px;font-stretch:108%}
+.it.miss{background:#fff0f3;box-shadow:inset 5px 0 0 var(--red)}
+.it.miss .l::after{content:'Wajib diisi';display:block;color:var(--red);font-size:12px;font-weight:800}
+.fill{font-weight:800;padding:6px 12px;border-radius:99px;background:#fff0f3;color:var(--red)}.fill.done{background:#e8f8ee;color:#137a3a}
+.jsBar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:3px solid #111;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:10px 16px;flex-wrap:wrap}
+.jsBar .n{display:flex;gap:18px;font-variant-numeric:tabular-nums}
+.jsBar .n span{font-size:13px;color:#555;display:block}.jsBar .n b{font-size:28px;font-weight:900}
+.jsBar .n .tot b{color:var(--red);font-size:34px}
+.jsBar button{min-height:56px;font-size:18px}
+.jsLock{background:#1db954!important;border-color:#1db954!important;color:#fff!important}
+#vJS .seat{position:fixed}
+@media(max-width:700px){.it{grid-template-columns:1fr 54px}.it .o{grid-column:1/-1;grid-row:2}}
+</style>
+<div id="vJS" class="hide">
+  <div class="jsTop"><div class="who"><span class="pill" id="jsJ">JURI</span> <b id="jsN">–</b><small id="jsK"></small></div>
+    <div class="row"><span id="jsKat" style="opacity:.75"></span><span class="chipT" id="jsT">0:00</span><span id="jsPot" style="font-weight:800"></span><a class="back" target="_top">← Pilih peran</a><a class="home" target="_top">Keluar</a></div></div>
+  <div id="jsForm"></div>
+  <div class="jsBar"><div class="n"><div><span>Sub nilai</span><b id="jsSub">0</b></div><div><span>Potongan waktu</span><b id="jsP">0</b></div><div class="tot"><span>Total</span><b id="jsTot">0</b></div></div>
+    <div class="row"><span class="fill" id="jsFill"></span><button class="red" id="jsSend">Kirim nilai</button></div></div>
+  <div class="seat hide" id="jsSeat"><div>
+    <h2>Pilih posisi juri</h2>
+    <p>Pilih sekali saja. Posisi yang sudah dipilih terkunci untuk perangkat ini.</p>
+    <div class="seats" id="jsSeats"></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><a class="back nb" target="_top">← Pilih peran</a><a class="home nb" target="_top">Keluar</a></div>
+  </div></div>
+</div>
+
+<!-- ================= SENI: TIME KEEPER ================= -->
+<div id="vTS" class="hide" style="min-height:100vh;background:#111;color:#fff">
+  <div class="top"><div class="row"><span class="pill">TIME KEEPER · SENI</span><b id="tsN"></b></div><div class="row"><span class="net"></span><a class="back" target="_top">← Pilih peran</a><a class="home" target="_top">Keluar</a></div></div>
+  <div class="tk">
+    <div class="ph" id="tsPh">BELUM MULAI</div>
+    <div class="rd" id="tsK"></div>
+    <div class="t" id="tsT">0:00</div>
+    <div class="lk" id="tsPot"></div>
+    <div class="main"><button class="go" id="tsGo">MULAI</button><button class="ti" id="tsStop">SELESAI</button></div>
+    <div class="sec2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px"><button id="tsReset" style="background:#222;color:#fff;border-color:#555">Reset waktu</button><button id="tsSnd" style="background:#222;color:#fff;border-color:#555">Suara: AKTIF</button></div>
+    <div style="font-size:13px;color:#999">Waktu peragaan 75–120 detik. Kurang dari 75 dtk: −1 · lebih dari 120 dtk: −0,5 (otomatis ke nilai semua juri). Mulai setelah peserta memberi kode tangan kanan; selesai setelah salam penutup. Spasi = mulai/selesai.</div>
+  </div>
+</div>
+
+<!-- ================= SENI: DEWAN ================= -->
+<div id="vDS" class="hide" style="background:#f4f5f7;min-height:100vh;padding-bottom:40px">
+  <div class="top"><div class="row"><span class="pill">DEWAN HAKIM · SENI</span><b id="dsKat"></b></div><div class="row"><span class="net"></span><a class="back" target="_top">← Pilih peran</a><a class="home" target="_top">Keluar</a></div></div>
+  <div class="wrap" style="display:grid;gap:14px;padding-top:14px">
+    <div class="dcard" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><div style="font-size:24px;font-weight:900;font-stretch:108%" id="dsN">–</div><div id="dsKo" style="color:#555"></div></div>
+      <div style="text-align:right"><span class="chipT" id="dsT" style="color:#fff">0:00</span><div id="dsPot" style="font-weight:700;margin-top:4px"></div></div></div>
+    <div class="dcard"><h2>Rekap nilai juri</h2><div class="scroll"><table class="jt" id="dsTab"></table></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;flex-wrap:wrap;gap:10px"><span style="color:#555">Nilai akhir = jumlah total 3 juri</span><b style="font-size:40px;font-weight:900" id="dsFin">0</b></div>
+      <div id="dsFixW" class="hide" style="margin-top:12px;padding-top:12px;border-top:1px solid #e1e4e8"><div class="row"><button class="red" id="dsFix">Tetapkan nilai akhir</button><button id="dsUnfix">Batalkan penetapan</button><span id="dsFixS" style="font-weight:700"></span></div>
+      <p style="font-size:13px;color:#666;margin:8px 0 0">Nilai tiap form otomatis memakai juri dengan nilai tertinggi. Ketuk angka juri lain di baris “Jumlah” untuk memakai nilai juri tersebut. Setelah ditetapkan, Admin bisa mengumumkan.</p></div></div>
+    <div class="dcard"><h2>Buka kunci form juri (koreksi)</h2>
+      <p style="color:#555;font-size:14px;margin:-4px 0 10px">Form juri terkunci setelah juri menekan “Kirim nilai”. Untuk membukanya perlu PIN koreksi dari Admin.</p>
+      <div class="row"><input id="dsKp" type="password" inputmode="numeric" placeholder="PIN koreksi" style="max-width:200px"><span id="dsUn" class="row"></span></div></div>
+  </div>
+</div>
+
+<!-- ================= SENI: MONITOR / TV ================= -->
+<style>
+#vVS{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 120% at 0 0,#1c1c1c 0,#0a0a0a 55%,#2a0710 100%);color:#fff;font-size:min(1vw,1.5vh);display:flex;flex-direction:column;justify-content:center;gap:1.6em;padding:3vh 3vw}
+.vsh{background:#000;text-align:center;padding:.9em 1em .7em;border-bottom:.35em solid var(--red)}
+.vsh b{display:block;font-size:3.6em;font-weight:900;font-stretch:118%;font-style:italic;line-height:1}.vsh span{font-size:1.7em;opacity:.75;font-weight:700}
+.vsp{background:#fff;color:#111;padding:2em 3em;display:flex;justify-content:space-between;align-items:center;gap:2em}
+.vsp small{font-size:2em;font-weight:800;color:var(--red);letter-spacing:.06em}.vsp b{display:block;font-size:6em;font-weight:900;font-stretch:110%;line-height:1.05}.vsp span{font-size:2.6em;color:#555;font-weight:700}
+.vsp .no{font-size:3em;font-weight:900;background:#111;color:#fff;padding:.2em .6em;border-radius:.3em;white-space:nowrap}
+.vst{border:.4em solid var(--red);background:#050505;padding:1.6em 3em;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3em;align-items:center}
+.vst .t{font-size:12em;font-weight:900;font-stretch:118%;line-height:.9;font-variant-numeric:tabular-nums}
+.vst .t.ok{color:#5ee08a}.vst .t.bad{color:#ff5a76}
+.vst .s{font-size:2.6em;font-weight:800}
+.zone{position:relative;height:2.2em;background:#222;border-radius:1em;margin-top:1em;overflow:hidden}
+.zone i{position:absolute;top:0;bottom:0;background:rgba(94,224,138,.35);border-left:.2em solid #5ee08a;border-right:.2em solid #5ee08a}
+.zone em{position:absolute;top:0;bottom:0;width:.5em;background:#fff;border-radius:.3em}
+.zl{display:flex;justify-content:space-between;font-size:1.6em;opacity:.7;margin-top:.3em}
+.vsres{position:absolute;inset:0;background:#0a0a0a;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:3em;align-items:center;padding:5vh 5vw}
+.vsres .big{text-align:center}.vsres .big small{font-size:2.6em;font-weight:800;color:var(--red)}
+.vsres .big b{display:block;font-size:15em;white-space:nowrap;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.vsres .big span{display:block;font-size:2.4em;font-weight:700;opacity:.8}
+.vsres .jj{display:flex;justify-content:center;gap:1em;margin-top:1.5em}.vsres .jj div{background:#1e1e1e;border-radius:.6em;padding:.6em 1.2em;text-align:center}
+.vsres .jj small{display:block;font-size:1.7em;opacity:.7;font-weight:800}.vsres .jj b{font-size:3.6em;font-weight:900}
+.rk{background:#fff;color:#111;border-radius:1em;padding:1.5em}
+.rk h3{font-size:2.6em;margin-bottom:.4em}
+.rk div{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:1em;align-items:center;padding:.5em 0;border-top:1px solid #ddd;font-size:2em}
+.rk div b:first-child{background:#111;color:#fff;border-radius:.3em;text-align:center}
+.rk div.me{background:#fff0f3}
+.rk small{display:block;color:#666;font-size:.8em}
+</style>
+<div id="vVS" class="hide">
+  <div class="vsh"><b id="vsKat">–</b><span id="vsEv"></span></div>
+  <div class="vsp"><div><small>PESERTA</small><b id="vsN">–</b><span id="vsK"></span></div><span class="no" id="vsNo"></span></div>
+  <div class="vst"><div class="t" id="vsT">0:00</div><div><div class="s" id="vsS">Belum mulai</div><div class="zone"><i style="left:50%;width:25%"></i><em id="vsCur" style="left:0"></em></div><div class="zl"><span>0</span><span>75 dtk</span><span>120 dtk</span><span>150</span></div></div></div>
+  <div class="vsres hide" id="vsRes"><div class="big"><small>NILAI AKHIR</small><b id="vsFin">0</b><span id="vsFinN"></span><div class="jj" id="vsJJ"></div></div><div class="rk" id="vsRk"></div></div>
+  <div class="tvbtn"><button id="vsSnd">Aktifkan suara</button><button id="vsFs">Layar penuh</button><a class="back" target="_top">← Pilih peran</a><a class="home" target="_top">Keluar</a></div>
+</div>
+
+<div id="toast" class="toast hide"></div>
+
 <script>
-  // Link Web App Google Apps Script (ganti bila membuat deployment baru)
-  var APP = 'https://script.google.com/macros/s/AKfycbzNjO6LA64XggpuYjhr-wzsSM9zacI0W7a08kz-7FpanmZfMRw7HjyIrnlEc9iuK51j/exec';
-  // Alamat halaman ini (tanpa ?...), dipakai aplikasi untuk semua link navigasi
-  var HERE = location.origin + location.pathname;
-  var q = location.search ? location.search.slice(1) + '&' : '';
-  var src = APP + '?' + q + 'wrap=' + encodeURIComponent(HERE);
-  document.getElementById('open').href = APP + location.search;
-  var f = document.createElement('iframe');
-  f.src = src;
-  f.title = 'ASTA Digital Scoring';
-  f.allow = 'fullscreen; clipboard-write; autoplay';
-  f.setAttribute('allowfullscreen', '');
-  f.onload = function () { document.getElementById('fb').style.display = 'none'; };
-  document.body.appendChild(f);
+/* ================= MODE GITHUB PAGES =================
+   Di Google Apps Script, halaman ini memakai google.script.run.
+   Di GitHub Pages (atau hosting lain), panggilan yang sama dikirim ke Web App Apps Script lewat fetch (doPost). */
+const API_URL='https://script.google.com/macros/s/AKfycbzNjO6LA64XggpuYjhr-wzsSM9zacI0W7a08kz-7FpanmZfMRw7HjyIrnlEc9iuK51j/exec';
+if(!(window.google&&google.script&&google.script.run)){
+  window.google={script:{get run(){let ok=()=>{},no=()=>{};const p=new Proxy({},{get(_,n){
+    if(n==='withSuccessHandler')return f=>{ok=f;return p};if(n==='withFailureHandler')return f=>{no=f;return p};
+    return(...a)=>{fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:n,args:a}),redirect:'follow'})
+      .then(r=>r.json()).then(j=>j&&j.ok?ok(j.r):no(new Error((j&&j.e)||'Gagal'))).catch(()=>no(new Error('Koneksi ke server gagal')))}}});return p}}};
+}
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const _dv=k=>{const v=document.body.dataset[k]||'';return v.indexOf('<?')===0?'':v},_qs=new URLSearchParams(location.search);
+const _role=(_dv('role')||_qs.get('role')||'').toLowerCase();
+const ROLE=_role==='riwayat'?'admin':_role, BASE=_dv('url')||(location.protocol.startsWith('http')?location.origin+location.pathname:''), EV=(_dv('ev')||_qs.get('ev')||'').toUpperCase();
+const evLink=k=>BASE+'?ev='+encodeURIComponent(k),link=r=>evLink(EV)+'&role='+r;
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+const ACT=[['Pukul/tendang kepala',1,'kpl'],['Pukul/tendang badan',1,'bdn'],['Bantingan',1,'btg'],['Kuncian (kuasai posisi)',1,'kcn'],['Berdampak: goyah/roboh',3,'dmp'],['Agresivitas',1,'agr']];
+const PEN=[['Pelanggaran',-1,'p1'],['Teknik terlarang',-2,'p2'],['Terlarang berdampak',-5,'p5']];
+const LBL={};ACT.concat(PEN).forEach(a=>LBL[a[2]]=a[0]);LBL.kor='Koreksi Dewan';LBL.hit='Serangan masuk';LBL.dmp3='Berdampak';
+const DEC={AUTO:'Menang Angka (M.A)',KO:'Menang Roboh (KO)',UD:'Lawan Undur Diri (UD)',WHT:'Wasit Hentikan Tarung (WHT)',MD:'Menang Diskualifikasi (MD)',TT:'Tidak Ada Pertarungan (TT)'};
+
+let S=null,LOGS=[[],[],[]],OFF=0,bestRtt=1e9,PIN=ss.get('pin_'+EV+'_'+ROLE)||'',busy=false,lastOk=0;
+const now=()=>Date.now()+OFF;
+
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2200)}
+function call(fn,...a){return new Promise((ok,no)=>{const t0=Date.now();
+  google.script.run.withSuccessHandler(r=>{const t1=Date.now();if(r&&r.now){const rtt=t1-t0;if(rtt<bestRtt+40){bestRtt=Math.min(bestRtt,rtt);OFF=r.now-(t0+t1)/2}apply(r)}ok(r)})
+  .withFailureHandler(e=>{const m=(e&&e.message)||String(e);toast(m,1);if(/PIN salah/.test(m)&&ROLE!=='tv'){ss.set('pin_'+EV+'_'+ROLE,'');PIN='';show('vPin')}no(e)})[fn](EV,...a)})}
+function apply(r){lastOk=Date.now();const ch=!S||r.s.v!==S.v;S=r.s;LOGS=r.logs;if(ch)render()}
+function poll(){if(busy)return;busy=true;call('getState').catch(()=>{}).finally(()=>busy=false)}
+setInterval(()=>{const n=document.querySelector('.net:not(.hide)');document.querySelectorAll('.net').forEach(e=>e.textContent=Date.now()-lastOk<5000?'● terhubung':'○ menyambung…')},1000);
+
+/* ---------- hitung ---------- */
+const sum=(j,c,r)=>LOGS[j].filter(x=>x[2]===c&&(r==null||x[1]===r)).reduce((a,x)=>a+x[3],0);
+const rounds=()=>Array.from({length:S.total},(_,i)=>i+1);
+const rl=r=>r>S.cfg.rounds?'RT'+(r-S.cfg.rounds):'R'+r;
+const jw=j=>{const p=sum(j,'p'),h=sum(j,'h');return p>h?'p':h>p?'h':'s'};
+const anyScore=()=>LOGS.some(l=>l.length);
+function result(){const w=[0,1,2].map(jw),vp=w.filter(x=>x==='p').length,vh=w.filter(x=>x==='h').length,d=S.dec;
+  if(d.type!=='AUTO')return{vp,vh,win:d.win,txt:d.win==='-'?'Tidak ada pemenang — '+DEC[d.type]:(d.win==='p'?'SUDUT PUTIH':'SUDUT HITAM')+' — '+DEC[d.type]};
+  if(!anyScore())return{vp,vh,win:null,txt:'Belum ada nilai'};
+  if(vp>=2)return{vp,vh,win:'p',txt:'SUDUT PUTIH menang angka (M.A) '+vp+'–'+vh};
+  if(vh>=2)return{vp,vh,win:'h',txt:'SUDUT HITAM menang angka (M.A) '+vh+'–'+vp};
+  return{vp,vh,win:'s',txt:'Belum ada mayoritas — perlu ronde tambahan'}}
+
+/* ---------- timer (dihitung dari jam server) ---------- */
+const durOf=r=>(r>S.cfg.rounds?S.cfg.extra:S.cfg.dur)*1000;
+function view(){const t=S.timer;
+  if(!t.run)return{ph:t.phase==='idle'?'idle':'pause',left:t.left,round:S.round};
+  const el=now()-t.at;if(el<t.left)return{ph:'fight',left:t.left-el,round:S.round};
+  const e2=el-t.left,rest=S.cfg.rest*1000;
+  if(S.round<S.total&&rest>0&&e2<rest)return{ph:'rest',left:rest-e2,round:S.round};
+  if(S.round<S.total)return{ph:'wait',left:durOf(S.round+1),round:S.round+1};
+  return{ph:'end',left:0,round:S.round}}
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const PHT={idle:'Siap dimulai',pause:'TI — dihentikan',fight:'TARUNG',rest:'ISTIRAHAT',wait:'Siap dimulai',end:'Pertarungan selesai'};
+const rname=r=>r>S.cfg.rounds?'RONDE TAMBAHAN'+(S.total-S.cfg.rounds>1?' '+(r-S.cfg.rounds):''):'RONDE '+r;
+const GRACE=15000;
+function inWin(){if(!S)return{open:false};const t=S.timer;if(!t.run)return{open:true};
+  const el=now()-t.at;if(el<t.left)return{open:true};const g=t.left+GRACE-el;return g>0?{open:true,grace:g}:{open:false,why:'end'}}
+function lockN(){if(!S.lock.at)return -1;const n=Math.floor((now()-S.lock.at)/1000);return n>13?-1:Math.min(n,10)}
+
+/* ---------- suara ---------- */
+let AC=null,SND=ROLE==='timer',prevKey='',prevLock=-1;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
+function gong(){if(!AC)return;try{const t=AC.currentTime;[110,220,331,452].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.4/(i+1),t);g.gain.exponentialRampToValueAtTime(.001,t+2.4);o.start(t);o.stop(t+2.5)})}catch(e){}}
+function beep(){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.value=.25;o.start();o.stop(AC.currentTime+.12)}catch(e){}}
+
+function frame(){
+  if(S&&S.mode==='seni'&&SENI[ROLE]){seniTick();requestAnimationFrame(frame);return}
+  if(S){const v=view(),key=v.round+'|'+v.ph;
+    if(prevKey&&key!==prevKey&&SND){const [pr,pp]=prevKey.split('|');
+      if(v.ph==='fight'&&pp!=='pause'||pp==='fight'&&v.ph!=='pause'||pp==='rest'&&v.ph==='wait')gong()}
+    prevKey=key;
+    const ln=lockN();if(SND&&ln!==prevLock&&ln>0){ln>=10?gong():beep()}prevLock=ln;
+    tickUI(v,ln)}
+  requestAnimationFrame(frame)}
+
+function tickUI(v,ln){
+  const tm=fmt(v.left),rd=rname(v.round);
+  if(ROLE==='wasit'){$('wTm').textContent=tm;$('wRd').textContent=rd+' · '+PHT[v.ph];
+    const w=inWin(),lk=!w.open&&!S.dec.announced&&JI>=0;$('wTL').classList.toggle('hide',!lk);
+    if(lk){$('wTLt').textContent='Input terkunci';$('wTLs').textContent=w.why==='end'?'Waktu ronde habis — menunggu ronde berikutnya':'Menunggu Time Keeper memulai ronde'}
+    $('wGr').classList.toggle('hide',!w.grace||S.dec.announced);if(w.grace)$('wGrN').textContent=Math.ceil(w.grace/1000)}
+  if(ROLE==='timer'){$('tTm').textContent=tm;$('tRd').textContent=rd;$('tPh').textContent=PHT[v.ph];$('tLk').textContent=ln>=0?(ln>=10?'Kuncian 10 — kedua petarung berdiri':'Kuncian: '+ln):'';
+    $('tGo').textContent=v.ph==='pause'?'LANJUT':v.ph==='wait'?'TARUNG '+rd:'TARUNG';$('tGo').disabled=v.ph==='fight'||v.ph==='end';$('tTi').disabled=v.ph!=='fight';$('tLock').textContent=S.lock.at?'Hentikan hitungan kuncian':'Hitung kuncian 10 dtk'}
+  if(ROLE==='dewan'){$('dTm').textContent=tm;$('dRd').textContent=rd;$('dPh').textContent=PHT[v.ph].toUpperCase()}
+  if(ROLE==='tv'){$('vTm').textContent=tm;$('vTm').classList.toggle('low',v.ph==='fight'&&v.left<=10000);$('vRd').textContent=rd;$('vPh').textContent=PHT[v.ph];
+    $('vLk').classList.toggle('hide',ln<0);if(ln>=0)$('vLkN').textContent=ln}
+}
+
+/* ================= SENI GERAK RASA ================= */
+// Definisi form. o = pilihan [label, nilai]; m:true = boleh pilih lebih dari satu (nilai dijumlah)
+const rg=(a,b)=>Array.from({length:b-a+1},(_,i)=>[String(a+i),a+i]);
+const S03=[['Tidak ada',0],['Cukup',1],['Bagus',2],['Istimewa',3]],S03b=[['Tidak ada',0],['Sedang',1],['Bagus',2],['Istimewa',3]],
+  S06=[['Tidak ada',0],['Cukup',2],['Bagus',4],['Istimewa',6]],S02=[['Tidak ada',0],['Ada',1],['Kuat',2]],
+  S04=[['Tidak ada',0],['Cukup',1],['Bagus',2],['Istimewa',3],['Sangat istimewa',4]],
+  D5=[['Tidak ada',0],['Depan',1],['Kiri',1],['Kanan',1],['Atas',1],['Bawah',1],['Baling',2]],D6=[['Tidak ada',0],['Depan',1],['Belakang',1],['Kiri',1],['Kanan',1],['Atas',1],['Bawah',1]];
+const sen=(p,n)=>[[p+'1','Serangan aras rendah/tanggung'],[p+'2','Serangan aras bawah/duduk'],[p+'3','Tangkisan/kuncian'],[p+'4','Elakan'],[p+'5','Dimainkan sekaligus dua tangan'],[p+'6','Logika kebenaran serangan'],[p+'7','Kuantitas teknik senjata']].map(([k,l],i)=>({k,l,o:n&&i<4?D6:S03,m:n&&i<4}));
+const SF={
+  gr:{nama:'Form Penilaian Gerak Rasa',sec:[
+    {t:'Unsur gerak',it:[{k:'g1',l:'Menghibur',o:rg(1,10)},{k:'g2',l:'Atraksi',o:rg(1,10)},{k:'g3',l:'Variasi gerak',o:rg(1,10)}]},
+    {t:'Unsur rasa',it:[{k:'r1',l:'Iringan / musik',o:rg(1,3)},{k:'r2',l:'Mimik wajah',o:rg(1,3)},{k:'r3',l:'Seragam / aksesoris',o:rg(1,3)}]}]},
+  mk:{nama:'Markah Pencak Silat Tradisional',sec:[
+    {t:'A. Tata rias kecantikan wajah',g:'A',it:[{k:'a1',l:'Seni rias menambah kecantikan wajah',o:[['Tidak ada',0],['Ada',1],['Bagus',2],['Istimewa',3]]},{k:'a2',l:'Rambut ditata indah',o:[['Tidak ada',0],['Ada',1],['Bagus',2],['Istimewa',3]]}]},
+    {t:'B. Tata keindahan busana',g:'A',it:[{k:'b1',l:'Pakaian',s:'baju biasa, bludru, teluk belanga, gaya etnik',o:[['Biasa',1],['Cukup',2],['Indah',3],['Istimewa',4]]},{k:'b2',l:'Ikat kepala',o:S03b},{k:'b3',l:'Kain samping',o:S03b},{k:'b4',l:'Aksesoris etnik',o:S03b},{k:'b5',l:'Tempat berbagai senjata diikat/diletakkan di badan',o:S03b}]},
+    {t:'C. Tata keindahan musik & lagu',g:'B',it:[{k:'c1',l:'Standar musik tradisi',s:'tabuh, tiup, gong',o:[['Tidak ada',0],['Rekaman',1],['Live',2],['Istimewa',3]]},{k:'c2',l:'Tambahan variasi musik & lagu',o:S03b}]},
+    {t:'D. Kekayaan peragaan jurus tangan kosong',g:'C',it:[{k:'d1',l:'Peragaan pukulan',s:'pilih semua arah yang diperagakan',o:D5,m:true},{k:'d2',l:'Peragaan tendangan',s:'pilih semua arah yang diperagakan',o:D5,m:true},{k:'d3',l:'Tangkisan',o:S04},{k:'d4',l:'Patahan',o:S06},{k:'d5',l:'Elakan',o:S06},{k:'d6',l:'Kuncian',o:S06},{k:'d7',l:'Kuda-kuda rendah & bawah',o:S06}]},
+    {t:'E. Jenis senjata',g:'A',it:[{k:'e1',l:'Jumlah jenis senjata',o:[['0',0],['1',1],['2',2],['3',3],['>3',4]]},{k:'e2',l:'Kelangkaan / keunikan senjata',o:[['Biasa',1],['Unik',2],['Unik+',3],['Langka',4]]}]},
+    {t:'F. Jurus inti bersenjata — senjata 1',g:'C',it:[{k:'f0',l:'Arah peragaan senjata 1',s:'pilih semua arah yang diperagakan',o:D6,m:true}].concat(sen('f',true))},
+    {t:'Senjata 2',g:'C',it:sen('s2',false)},{t:'Senjata 3',g:'C',it:sen('s3',false)},
+    {t:'G. Tata penjiwaan (ekspresi)',g:'B',it:[['g2','Sentakan peralihan gerak leher'],['g3','Gerakan mata'],['g4','Gerak mulut'],['g5','Ekspresi suara'],['g6','Sentakan peralihan gerak bahu'],['g7','Sentakan peralihan gerak pinggang'],['g8','Dinamisasi naik turun badan']].map(([k,l])=>({k,l,o:S02}))},
+    {t:'H. Tata koreografi entertainment',g:'B',it:[['h1','Variasi buka pasang langkah silat'],['h2','Gerakan tarian selang jurus inti'],['h3','Kombinasi power & kelembutan'],['h4','Variasi pola lantai'],['h5','Lompatan, terbang, rolling, salto, tendangan baling'],['h6','Makin lama makin cepat & keras'],['h7','Gerak menyatu dengan musik & penjiwaan'],['h8','Akhir gerak: lawan tewas / menyerah']].map(([k,l])=>({k,l,o:S04}))}]}
+};
+const SMIN=75,SMAX=120,PK=1,PL=0.5;
+const sform=()=>SF[S.form==='gr'?'gr':'mk'];
+const sItems=()=>sform().sec.flatMap(x=>x.it);
+const MK=()=>S.form==='mk3';
+const NJ=()=>S&&S.mode==='seni'&&MK()?4:3;
+const JJ=()=>Array.from({length:NJ()},(_,i)=>i);
+const GN={A:'Form A — Fashion',B:'Form B — Kekayaan jurus',C:'Form C — Entertaint'};
+const GJ={A:[0,1,2,3],B:[0,2],C:[1,3]};
+const jG=j=>MK()?(j%2===0?['A','B']:['A','C']):[];
+const gSecs=g=>sform().sec.filter(x=>x.g===g);
+const jSecs=j=>MK()?jG(j).flatMap(gSecs):sform().sec;
+const jItems=j=>jSecs(j).flatMap(x=>x.it);
+const r2=x=>Math.round(x*100)/100;
+const iMax=it=>it.m?it.o.reduce((a,x)=>a+x[1],0):Math.max(...it.o.map(x=>x[1]));
+const iVal=(it,v)=>v==null?0:it.m?(v||[]).reduce((a,i)=>a+(it.o[i]?it.o[i][1]:0),0):(it.o[v]?it.o[v][1]:0);
+const SN=()=>{const n=S.seni||{f:[],sent:[],t:{run:false,at:0,acc:0,done:false}};while(n.f.length<4)n.f.push({});while(n.sent.length<4)n.sent.push(false);return n};
+const sMs=()=>{const t=SN().t;return t.acc+(t.run?Math.max(0,now()-t.at):0)};
+const sSec=()=>sMs()/1000;
+const potOf=sec=>sec<=0?0:sec<SMIN?PK:sec>SMAX?PL:0;
+const sPot=()=>SN().t.done?potOf(sSec()):0;
+const r1=x=>Math.round(x*10)/10;
+const jSub=j=>jItems(j).reduce((a,it)=>a+iVal(it,SN().f[j][it.k]),0);
+const gSum=(j,g)=>gSecs(g).flatMap(x=>x.it).reduce((a,it)=>a+iVal(it,SN().f[j][it.k]),0);
+const gMax=g=>gSecs(g).flatMap(x=>x.it).reduce((a,it)=>a+iMax(it),0);
+const gAvg=g=>r2(GJ[g].reduce((a,j)=>a+gSum(j,g),0)/GJ[g].length);
+const gBest=g=>GJ[g].reduce((b,j)=>gSum(j,g)>gSum(b,g)?j:b,GJ[g][0]);
+const gPick=g=>{const p=(SN().pick||{})[g];return p==null?gBest(g):p};
+const gVal=g=>gSum(gPick(g),g);
+const jTot=j=>r1(jSub(j)-sPot());
+const sFinal=()=>MK()?r2(gVal('A')+gVal('B')+gVal('C')-sPot()):r1([0,1,2].reduce((a,j)=>a+jTot(j),0));
+const fmtS=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const tCls=()=>{const s=sSec();return s<=0?'':s<SMIN?'bad':s>SMAX?'bad':'ok'};
+const sStat=()=>{const t=SN().t,s=sSec();if(t.run)return 'Berjalan';if(t.done)return 'Selesai · '+Math.floor(s)+' dtk'+(potOf(s)?' · potongan −'+String(potOf(s)).replace('.',','):' · tanpa potongan');return 'Belum mulai'};
+const detail=j=>jItems(j).map(it=>{const v=SN().f[j][it.k];return v==null?null:it.l+' '+iVal(it,v)}).filter(Boolean).join(', ');
+const nn=x=>String(x).replace('.',',');
+
+/* juri seni */
+let SJ=-1,sPend={};
+function rJS(){const I=S.info,SE=S.seats||{},N=SN();SJ=JJ().find(j=>SE[j]===DEV)??-1;
+  $('jsSeat').classList.toggle('hide',SJ>=0);
+  if(SJ<0){$('jsSeats').style.gridTemplateColumns=`repeat(${NJ()},minmax(0,1fr))`;$('jsSeats').innerHTML=JJ().map(j=>`<button data-j="${j}" ${SE[j]?'disabled':''}>Juri ${j+1}<small>${MK()?jG(j).map(g=>'Form '+g).join(' + ')+'<br>':''}${SE[j]?'Sudah dipakai':esc(I.j[j]||'Tersedia')}</small></button>`).join('');return}
+  $('jsJ').textContent='JURI '+(SJ+1)+(MK()?' · FORM '+jG(SJ).join(' + '):'');$('jsN').textContent=I.pn||'Belum ada peserta aktif';$('jsK').textContent=I.ps||'';$('jsKat').textContent=I.kelas||'';
+  const F=Object.assign({},N.f[SJ],sPend),lk=N.sent[SJ]||S.dec.announced;
+  const sig=S.form+'|'+S.pid+'|'+SJ;if(rJS.sig!==sig){rJS.sig=sig;
+    const secHtml=sc=>`<div class="sec"><h3><span>${esc(sc.t)}</span></h3>${sc.it.map(it=>`<div class="it" data-k="${it.k}"><div class="l">${esc(it.l)}${it.s?`<small>${esc(it.s)}</small>`:''}${it.m?'<small>boleh pilih lebih dari satu</small>':''}</div><div class="o">${it.o.map((o,i)=>`<button data-k="${it.k}" data-i="${i}">${S.form!=='gr'?`${esc(o[0])}<small>${o[1]}</small>`:esc(o[0])}</button>`).join('')}</div><div class="v" id="jv_${it.k}">–</div></div>`).join('')}</div>`;
+    $('jsForm').innerHTML=MK()?jG(SJ).map(g=>`<div class="gband"><b>${esc(GN[g])}</b><span>maks ${gMax(g)}</span></div>`+gSecs(g).map(secHtml).join('')).join(''):sform().sec.map(secHtml).join('')}
+  jItems(SJ).forEach(it=>{const v=F[it.k];document.querySelectorAll(`#jsForm .it[data-k="${it.k}"] button`).forEach(b=>{const i=+b.dataset.i;b.classList.toggle('on',it.m?(v||[]).includes(i):v===i);b.disabled=lk});$('jv_'+it.k).textContent=v==null?'–':iVal(it,v)});
+  const miss=jItems(SJ).filter(it=>F[it.k]==null||(it.m&&!F[it.k].length));rJS.miss=miss;
+  document.querySelectorAll('#jsForm .it').forEach(r=>r.classList.toggle('miss',!!rJS.show&&miss.some(it=>it.k===r.dataset.k)));
+  $('jsFill').textContent=`Terisi ${jItems(SJ).length-miss.length}/${jItems(SJ).length}`;$('jsFill').classList.toggle('done',!miss.length);
+  const sub=jItems(SJ).reduce((a,it)=>a+iVal(it,F[it.k]),0);$('jsSub').textContent=sub;$('jsSub').previousElementSibling.textContent='Sub nilai (maks '+jItems(SJ).reduce((a,it)=>a+iMax(it),0)+')';
+  const b=$('jsSend');b.textContent=N.sent[SJ]?'✓ Nilai terkirim':S.dec.announced?'Diumumkan':'Kirim nilai';b.classList.toggle('jsLock',!!N.sent[SJ]);b.disabled=lk}
+function initJS(){
+  $('jsSeats').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.disabled=true;call('claimSeat',PIN,+b.dataset.j,DEV).then(rJS).catch(rJS)};
+  $('jsForm').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled||SJ<0)return;const k=b.dataset.k,i=+b.dataset.i,it=sItems().find(x=>x.k===k),cur=Object.assign({},SN().f[SJ],sPend)[k];
+    let v;if(it.m){let a=(cur||[]).slice();const p=a.indexOf(i);if(p>=0)a.splice(p,1);else if(it.o[i][1]===0)a=[i];else{a=a.filter(x=>it.o[x][1]!==0);a.push(i)}v=a.length?a.sort((x,y)=>x-y):null}else v=cur===i?null:i;
+    sPend[k]=v;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){};rJS();
+    call('seniSet',PIN,SJ,DEV,k,v).catch(()=>{}).finally(()=>{if(sPend[k]===v)delete sPend[k];rJS()})};
+  let arm=0;$('jsSend').onclick=()=>{const m=rJS.miss||[];if(m.length){rJS.show=1;rJS();toast(`Masih ada ${m.length} butir belum diisi`,1);const r=document.querySelector(`#jsForm .it[data-k="${m[0].k}"]`);if(r)r.scrollIntoView({behavior:'smooth',block:'center'});return}
+    if(Date.now()-arm>4000){arm=Date.now();$('jsSend').textContent='Tekan lagi untuk kirim (tidak bisa diubah)';setTimeout(()=>{arm=0;rJS()},4000);return}
+    arm=0;call('seniSend',PIN,SJ,DEV).then(()=>toast('Nilai terkirim')).catch(()=>{})}}
+
+/* time keeper seni */
+function rTS(){const I=S.info;$('tsN').textContent=[I.no&&'No '+I.no,I.pn,I.ps].filter(Boolean).join(' · ');$('tsK').textContent=I.kelas||''}
+function initTS(){const act=a=>()=>{ac();call('seniTimer',PIN,a).catch(()=>{})};
+  $('tsGo').onclick=act('start');$('tsStop').onclick=act('stop');
+  let arm=0;$('tsReset').onclick=()=>{if(Date.now()-arm>3000){arm=Date.now();$('tsReset').textContent='Tekan lagi untuk reset';setTimeout(()=>$('tsReset').textContent='Reset waktu',3000);return}arm=0;$('tsReset').textContent='Reset waktu';act('reset')()};
+  $('tsSnd').onclick=()=>{ac();SND=!SND;$('tsSnd').textContent='Suara: '+(SND?'AKTIF':'MATI')};
+  document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.target.matches('input,select'))return;e.preventDefault();(SN().t.run?$('tsStop'):$('tsGo')).click()});
+  document.addEventListener('pointerdown',ac,{once:true})}
+
+/* dewan seni */
+function rDS(){const I=S.info,N=SN(),J=JJ(),mk=MK();$('dsKat').textContent=[I.no&&'No '+I.no,I.kelas].filter(Boolean).join(' · ');$('dsN').textContent=I.pn||'–';$('dsKo').textContent=I.ps||'';
+  const cs=J.length+1,cell=(j,it)=>{if(mk&&!jG(j).includes(sform().sec.find(x=>x.it.includes(it)).g))return '<td style="color:#bbb">·</td>';const v=N.f[j][it.k];return `<td>${v==null?'–':iVal(it,v)}</td>`};
+  const secRows=sc=>`<tr><th colspan="${cs}" style="text-align:left;background:#f4f5f7">${esc(sc.t)}</th></tr>`+sc.it.map(it=>`<tr><td>${esc(it.l)} <small style="color:#888">maks ${iMax(it)}</small></td>${J.map(j=>cell(j,it)).join('')}</tr>`).join('');
+  let rows;
+  if(mk)rows=['A','B','C'].map(g=>`<tr><th colspan="${cs}" style="text-align:left;background:var(--red);color:#fff;font-size:15px">${esc(GN[g])} · maks ${gMax(g)} · diisi Juri ${GJ[g].map(j=>j+1).join(', ')}</th></tr>`+gSecs(g).map(secRows).join('')+
+    `<tr><td class="c">Jumlah ${esc(GN[g].split(' — ')[0])}</td>${J.map(j=>`<td class="c">${GJ[g].includes(j)?`<button class="pickb ${gPick(g)===j?'on':''}" data-g="${g}" data-j="${j}" ${S.dec.announced?'disabled':''}>${gSum(j,g)}</button>`:'·'}</td>`).join('')}</tr>
+     <tr><td class="c">Nilai ${esc(GN[g].split(' — ')[0])} dipakai</td><td class="c" colspan="${J.length}" style="font-size:20px">${gVal(g)} <small style="font-size:13px;color:#555;font-weight:600">· Juri ${gPick(g)+1} ${(SN().pick||{})[g]==null?'(tertinggi, otomatis)':'(dipilih Dewan)'}</small>${(SN().pick||{})[g]!=null?` <button class="pickb" data-g="${g}" data-j="" style="font-size:13px">Kembali ke tertinggi</button>`:''}</td></tr>`).join('');
+  else rows=sform().sec.map(secRows).join('');
+  $('dsTab').innerHTML=`<thead><tr><th>Unsur</th>${J.map(j=>`<th>Juri ${j+1}${mk?'<br><small>Form '+jG(j).join(' + ')+'</small>':''}${I.j[j]?'<br><small>'+esc(I.j[j])+'</small>':''}</th>`).join('')}</tr></thead><tbody>${rows}
+    ${mk?`<tr><td>Potongan waktu</td><td colspan="${J.length}">${sPot()?'−'+nn(sPot()):'0'}</td></tr>`:`<tr><td class="c">Sub nilai</td>${J.map(j=>`<td class="c">${jSub(j)}</td>`).join('')}</tr>
+    <tr><td>Potongan waktu</td>${J.map(()=>`<td>${sPot()?'−'+nn(sPot()):'0'}</td>`).join('')}</tr>
+    <tr><td class="c">Total juri</td>${J.map(j=>`<td class="c" style="font-size:20px">${nn(jTot(j))}</td>`).join('')}</tr>`}
+    <tr><td>Status</td>${J.map(j=>`<td>${N.sent[j]?'<span class="pk h">Terkirim</span>':'<span class="pk s">Belum</span>'}</td>`).join('')}</tr></tbody>`;
+  $('dsFin').textContent=nn(sFinal());$('dsFin').previousElementSibling.textContent=mk?'Nilai akhir = Form A + Form B + Form C dipakai − potongan (maks 205)':'Nilai akhir = jumlah total 3 juri';
+  $('dsFixW').classList.toggle('hide',!mk);
+  if(mk){const all=J.every(j=>N.sent[j]),fx=!!N.fixed;$('dsFix').disabled=fx||S.dec.announced||!all||!N.t.done;$('dsUnfix').disabled=!fx||S.dec.announced;
+    $('dsFixS').textContent=S.dec.announced?'✓ Sudah diumumkan':fx?'✓ Ditetapkan: '+nn(N.fixedTotal):!N.t.done?'Menunggu waktu peragaan selesai':!all?'Menunggu semua juri mengirim nilai':'Siap ditetapkan'}
+  $('dsUn').innerHTML=J.map(j=>`<button data-j="${j}" ${N.sent[j]&&!S.dec.announced?'':'disabled'}>Buka kunci Juri ${j+1}</button>`).join('')}
+function initDS(){
+  $('dsTab').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b||b.disabled)return;call('seniPick',PIN,b.dataset.g,b.dataset.j===''?null:+b.dataset.j).then(()=>toast('Nilai form '+b.dataset.g+' diperbarui')).catch(()=>{})});
+  $('dsFix').onclick=()=>call('seniFix',PIN,true,sFinal()).then(()=>toast('Nilai akhir ditetapkan')).catch(()=>{});
+  $('dsUnfix').onclick=()=>call('seniFix',PIN,false,null).then(()=>toast('Penetapan dibatalkan')).catch(()=>{});$('dsUn').onclick=e=>{const b=e.target.closest('button[data-j]');if(!b)return;const k=$('dsKp').value.trim();if(!k){toast('Isi PIN koreksi dulu',1);return}
+  call('seniUnlock',PIN,k,+b.dataset.j).then(()=>toast('Form Juri '+(+b.dataset.j+1)+' dibuka')).catch(()=>{})}}
+
+/* tv seni */
+function rVS(){const I=S.info,N=SN();$('vsKat').textContent=I.kelas||'Seni Gerak Rasa';$('vsEv').textContent=S.event||'';$('vsN').textContent=I.pn||'–';$('vsK').textContent=I.ps||'';$('vsNo').textContent=I.no?'No '+I.no:'';
+  const a=S.dec.announced;$('vsRes').classList.toggle('hide',!a);
+  if(a){$('vsFin').textContent=nn(S.dec.total);$('vsFinN').textContent=(I.pn||'')+(I.ps?' · '+I.ps:'');
+    $('vsJJ').innerHTML=S.dec.grp?S.dec.grp.map(x=>`<div><small>${esc(x.n.split(' — ')[1]||x.n).toUpperCase()}</small><b>${nn(x.avg)}</b></div>`).join(''):(S.dec.juri||[]).map((x,j)=>`<div><small>JURI ${j+1}</small><b>${nn(x)}</b></div>`).join('');
+    const R=S.rank||[];$('vsRk').innerHTML=`<h3>Peringkat ${esc(I.kelas||'')}</h3>`+(R.length?R.slice(0,6).map((x,i)=>`<div class="${String(x.no)===String(I.no)&&x.pn===I.pn?'me':''}"><b>${i+1}</b><span>${esc(x.pn)}<small>${esc(x.ps)}</small></span><b style="font-size:1.3em">${nn(x.nilai)}</b></div>`).join(''):'<p>–</p>')}}
+function initVS(){$('vsSnd').onclick=()=>{ac();SND=!SND;$('vsSnd').textContent=SND?'Suara: AKTIF':'Aktifkan suara';if(SND)beep()};
+  const el=document.documentElement,fs=el.requestFullscreen||el.webkitRequestFullscreen;if(!fs)$('vsFs').classList.add('hide');else $('vsFs').onclick=()=>{try{const p=fs.call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+
+let sPrev='';
+function seniTick(){const ms=sMs(),txt=fmtS(ms),c=tCls(),N=SN(),st=N.t.run?'run':N.t.done?'done':'idle';
+  if(sPrev&&sPrev!==st&&SND&&(st==='run'||st==='done'))gong();sPrev=st;
+  const potTxt=N.t.done?(sPot()?'Potongan −'+nn(sPot()):'Tanpa potongan'):(N.t.run?(sSec()<SMIN?'Belum 75 dtk':sSec()>SMAX?'Lewat 120 dtk':'Dalam batas waktu'):'');
+  if(ROLE==='wasit'){$('jsT').textContent=txt;$('jsT').className='chipT '+c;$('jsPot').textContent=potTxt;if(SJ>=0){const p=sPot();$('jsP').textContent=p?'−'+nn(p):'0';
+    const sub=+$('jsSub').textContent||0;$('jsTot').textContent=MK()?sub:nn(r1(sub-p));$('jsTot').previousElementSibling.textContent=MK()?'Total form Anda':'Total';$('jsP').previousElementSibling.textContent=MK()?'Potongan (di nilai akhir)':'Potongan waktu'}}
+  if(ROLE==='timer'){$('tsT').textContent=txt;$('tsT').style.color=c==='ok'?'#5ee08a':c==='bad'?'#ff5a76':'#fff';$('tsPh').textContent=sStat().toUpperCase();$('tsPot').textContent=potTxt;
+    $('tsGo').textContent=N.t.done?'LANJUTKAN':'MULAI';$('tsGo').disabled=N.t.run;$('tsStop').disabled=!N.t.run}
+  if(ROLE==='dewan'){$('dsT').textContent=txt;$('dsT').className='chipT '+c;$('dsPot').textContent=sStat()}
+  if(ROLE==='tv'){$('vsT').textContent=txt;$('vsT').className='t '+c;$('vsS').textContent=sStat();$('vsCur').style.left=Math.min(99,sSec()/150*100)+'%'}
+}
+const SENI={wasit:['vJS',initJS,rJS],timer:['vTS',initTS,rTS],dewan:['vDS',initDS,rDS],tv:['vVS',initVS,rVS]};
+
+/* ---------- render per peran ---------- */
+function render(){if(!S)return;if(S.mode==='seni'&&SENI[ROLE])return SENI[ROLE][2]();({wasit:rWasit,timer:rTimer,dewan:rDewan,tv:rTv,admin:()=>{rAdmin();rAdminSeni();rRender({list:AL,url:AURL})}}[ROLE]||(()=>{}))()}
+const partaiTxt=()=>{const I=S.info;return [I.partai&&'Partai '+I.partai,I.no&&I.no!==I.partai&&'No '+I.no,I.kelas].filter(Boolean).join(' · ')};
+
+/* WASIT */
+let JI=-1,pend=[];const DEV=(()=>{let d='';try{d=localStorage.getItem('asta_dev')}catch(e){}if(!d)d=ss.get('asta_dev');if(!d){d=Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('asta_dev',d)}catch(e){}ss.set('asta_dev',d)}return d})();
+function rWasit(){const I=S.info,lk=S.dec.announced;
+  const SE=S.seats||{};JI=[0,1,2].find(j=>SE[j]===DEV)??-1;
+  $('wSeat').classList.toggle('hide',JI>=0);
+  if(JI<0)$('wSeats').innerHTML=[0,1,2].map(j=>`<button data-j="${j}" ${SE[j]?'disabled':''}>Juri ${j+1}<small>${SE[j]?'Sudah dipakai':esc(I.j[j]||'Tersedia')}</small></button>`).join('');
+  $('wSeatInfo').textContent=JI<0?'':'Perangkat ini: Juri '+(JI+1)+(I.j[JI]?' · '+I.j[JI]:'')+'. Untuk ganti posisi, minta Admin melepas posisi ini.';
+  $('wJ').textContent=JI<0?'Pilih juri':'Juri '+(JI+1)+(I.j[JI]?' · '+I.j[JI]:'');
+  $('nP').textContent=I.pn||'';$('kP').textContent=I.ps||'';$('nH').textContent=I.hn||'';$('kH').textContent=I.hs||'';
+  $('wLocked').classList.toggle('hide',!lk);$('hP').disabled=$('hH').disabled=$('w3P').disabled=$('w3H').disabled=lk||JI<0;$('wUndo').disabled=lk;
+  if(JI<0){['sP','sH'].forEach(i=>$(i).textContent='–');return}
+  const L=LOGS[JI].concat(pend),r=S.round,tot=c=>L.filter(x=>x[2]===c).reduce((a,x)=>a+x[3],0),rnd=c=>L.filter(x=>x[2]===c&&x[1]===r).reduce((a,x)=>a+x[3],0);
+  const p=tot('p'),h=tot('h'),pp=Math.max(p,0),hh=Math.max(h,0),pc=pp+hh?Math.round(pp*100/(pp+hh)):50;
+  $('sP').textContent=p;$('sH').textContent=h;$('rP').textContent=rl(r)+': '+rnd('p');$('rH').textContent=rl(r)+': '+rnd('h');
+  $('pP').textContent=(pp+hh?pc:0)+'%';$('pH').textContent=(pp+hh?100-pc:0)+'%';$('bP').style.width=(pp+hh?pc:0)+'%';$('bH').style.width=(pp+hh?100-pc:0)+'%';
+  $('wLog').innerHTML=L.length?L.slice().reverse().map(x=>`<div><span>${rl(x[1])}</span><span>${x[2]==='p'?'Putih':'Hitam'}</span><span>${esc(LBL[x[4]]||x[4])}${x[0]==='tmp'?' …':''}</span><span>${x[3]>0?'+':''}${x[3]}</span></div>`).join(''):'<div><span style="color:#888">Belum ada input.</span></div>'}
+function wAdd(c,v,k){if(JI<0||S.dec.announced)return;if(!inWin().open){toast('Input terkunci',1);return}
+  const x=['tmp',S.round,c,v,k];pend.push(x);if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}
+  const el=$(c==='p'?'hP':'hH');el.classList.remove('fl');void el.offsetWidth;el.classList.add('fl');
+  $('wUndoTxt').textContent=(v>0?'+':'')+v+' '+(c==='p'?'Putih':'Hitam')+' · '+(LBL[k]||k);$('wUndoT').classList.remove('hide');clearTimeout(wAdd.t);wAdd.t=setTimeout(()=>$('wUndoT').classList.add('hide'),3000);
+  rWasit();call('addScore',PIN,JI,c,v,k,DEV).catch(()=>{}).finally(()=>{pend.splice(pend.indexOf(x),1);rWasit()})}
+function wSwipe(c){if(JI<0||S.dec.announced)return;if(!inWin().open){toast('Input terkunci',1);return}const el=$(c==='p'?'hP':'hH');el.classList.remove('up');void el.offsetWidth;el.classList.add('up');
+  if(navigator.vibrate)try{navigator.vibrate([20,40,20])}catch(_){}
+  call('removeHit',PIN,JI,c,DEV).then(()=>toast('−1 '+(c==='p'?'Putih':'Hitam'))).catch(()=>{})}
+function wUndo(){if(JI<0)return;$('wUndoT').classList.add('hide');call('undoScore',PIN,JI,DEV).then(()=>toast('Input terakhir dibatalkan')).catch(()=>{})}
+function initWasit(){
+  [['hP','p'],['hH','h']].forEach(([id,c])=>{const el=$(id);let x0=0,y0=0,sw=false;
+    el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;sw=false});
+    el.addEventListener('pointerup',e=>{const dy=e.clientY-y0,dx=e.clientX-x0;if(Math.abs(dx)>18||Math.abs(dy)>18)sw=true;if(dy<-60&&Math.abs(dx)<Math.abs(dy))wSwipe(c)});
+    el.addEventListener('click',e=>{if(sw){sw=false;e.preventDefault();return}wAdd(c,1,'hit')})});
+  $('w3P').onclick=()=>wAdd('p',3,'dmp');$('w3H').onclick=()=>wAdd('h',3,'dmp');
+  $('wMenu').onclick=()=>$('wMenuS').classList.remove('hide');$('wMenuX').onclick=()=>$('wMenuS').classList.add('hide');
+  $('wSeats').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;b.disabled=true;
+    call('claimSeat',PIN,+b.dataset.j,DEV).then(()=>{rWasit();toast('Anda Juri '+(+b.dataset.j+1))}).catch(()=>rWasit())};
+  $('wUndo').onclick=wUndo;
+  let armR=0;$('wReset').onclick=()=>{if(Date.now()-armR>4000){armR=Date.now();$('wReset').textContent='Tekan lagi untuk reset';setTimeout(()=>$('wReset').textContent='⟲ Reset nilai saya di ronde ini',4000);return}
+    armR=0;$('wReset').textContent='⟲ Reset nilai saya di ronde ini';call('resetMyRound',PIN,JI,DEV).then(()=>{toast('Nilai Anda di ronde ini direset');$('wMenuS').classList.add('hide')}).catch(()=>{})};
+  $('wRefresh').onclick=async()=>{await refreshNow();toast('Diperbarui');$('wMenuS').classList.add('hide')};
+  {const el=document.documentElement,fs=el.requestFullscreen||el.webkitRequestFullscreen;if(!fs)$('wFs').classList.add('hide');
+   else $('wFs').onclick=()=>{try{const p=fs.call(el);if(p&&p.catch)p.catch(()=>toast('Layar penuh tidak didukung di sini',1))}catch(e){toast('Layar penuh tidak didukung di sini',1)}}}$('wUndoBtn').onclick=wUndo}
+
+/* TIMER */
+function rTimer(){$('tPartai').textContent=partaiTxt()}
+function initTimer(){const act=a=>()=>{ac();call('timerAct',PIN,a).catch(()=>{})};
+  $('tGo').onclick=act('start');$('tTi').onclick=act('pause');$('tNext').onclick=act('next');$('tPrev').onclick=act('prev');$('tReset').onclick=act('reset');$('tExtra').onclick=act('extra');$('tLock').onclick=act('lock');
+  $('tGong').onclick=()=>{ac();gong()};$('tSnd').onclick=()=>{ac();SND=!SND;$('tSnd').textContent='Suara: '+(SND?'AKTIF':'MATI')};
+  document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.target.matches('input,select'))return;e.preventDefault();(view().ph==='fight'?$('tTi'):$('tGo')).click()});
+  document.addEventListener('pointerdown',ac,{once:true})}
+
+/* DEWAN */
+let KPIN='';
+const pc=(a,b)=>{a=Math.max(a,0);b=Math.max(b,0);return a+b?Math.round(a*100/(a+b)):null};
+function sbar(p,h){const x=pc(p,h);if(x==null)return '<i class="e" style="width:100%">belum ada nilai</i>';return `<i class="p" style="width:${x}%">${x}%</i><i class="h" style="width:${100-x}%">${100-x}%</i>`}
+const tot=(c,r)=>[0,1,2].reduce((a,j)=>a+sum(j,c,r),0);
+function rDewan(){const I=S.info,R=rounds(),res=result();
+  $('dPartai').textContent=partaiTxt();$('dNp').textContent=I.pn||'–';$('dNh').textContent=I.hn||'–';$('dKp').textContent=I.ps||'';$('dKh').textContent=I.hs||'';
+  const P=tot('p'),H=tot('h');$('oP').textContent=P;$('oH').textContent=H;$('oBar').innerHTML=sbar(P,H);
+  $('dRounds').innerHTML=R.map(r=>{const p=tot('p',r),h=tot('h',r);return `<div class="rr"><b>${rl(r)}</b><span class="v">${p}</span><div class="sbar">${sbar(p,h)}</div><span class="v">${h}</span></div>`}).join('');
+  const pk=w=>`<span class="pk ${w}">${w==='p'?'Putih':w==='h'?'Hitam':'Seri'}</span>`;
+  $('dJuri').innerHTML=`<thead><tr><th>Juri</th>${R.map(r=>`<th>${rl(r)}</th>`).join('')}<th>Total</th><th>%</th><th>Pilihan</th></tr></thead><tbody>${[0,1,2].map(j=>{const p=sum(j,'p'),h=sum(j,'h'),x=pc(p,h);
+    return `<tr><td>Juri ${j+1}${I.j[j]?' <small style="color:#666">'+esc(I.j[j])+'</small>':''}</td>${R.map(r=>`<td>${sum(j,'p',r)} : ${sum(j,'h',r)}</td>`).join('')}<td class="c">${p} : ${h}</td><td>${x==null?'–':x+' : '+(100-x)}</td><td>${pk(jw(j))}</td></tr>`}).join('')}</tbody>`;
+  $('dVerdict').textContent=(S.dec.announced?'✓ DIUMUMKAN — ':'')+res.txt;
+  if(document.activeElement!==$('dType'))$('dType').value=S.dec.type;if(document.activeElement!==$('dWin'))$('dWin').value=S.dec.win;if(document.activeElement!==$('dNote'))$('dNote').value=S.dec.note;
+  document.querySelectorAll('#dPen button').forEach(b=>b.disabled=S.dec.announced);
+  const pens=LOGS[0].filter(x=>/^p\d$/.test(x[4]));
+  $('dPenList').textContent=pens.length?'Diberikan: '+pens.map(x=>`${rl(x[1])} ${x[2]==='p'?'Putih':'Hitam'} ${x[3]}`).join(' · '):'Belum ada pengurangan nilai.';
+  $('kLocked').classList.toggle('hide',!!KPIN);$('kOpen').classList.toggle('hide',!KPIN);
+  if(KPIN)$('dLogs').innerHTML=[0,1,2].map(j=>`<div class="c"><h3>Juri ${j+1} ${esc(I.j[j])} — ${sum(j,'p')} : ${sum(j,'h')}</h3>${LOGS[j].slice().reverse().map(x=>`<div><span>${rl(x[1])}</span><span>${x[2]==='p'?'Putih':'Hitam'}</span><span>${esc(LBL[x[4]]||x[4])}</span><b>${x[3]>0?'+':''}${x[3]}</b><button data-j="${j}" data-id="${esc(x[0])}" aria-label="Hapus">×</button></div>`).join('')||'<div style="color:#888">Belum ada input</div>'}</div>`).join('')}
+function decObj(announced){const res=result();return{type:$('dType').value,win:$('dWin').value,note:$('dNote').value,announced,text:res.txt,w:res.win==='p'||res.win==='h'?res.win:''}}
+function textOut(){const I=S.info,res=result();let s=`KARTU SKOR SENI TARUNG TRADISI\n${partaiTxt()}\nWasit: ${I.wasit}\nPUTIH: ${I.pn} (${I.ps})\nHITAM: ${I.hn} (${I.hs})\n`;
+  [0,1,2].forEach(j=>{s+=`Juri ${j+1} ${I.j[j]}: `+rounds().map(r=>`${rl(r)} ${sum(j,'p',r)}-${sum(j,'h',r)}`).join(', ')+` | Total ${sum(j,'p')}-${sum(j,'h')}\n`});return s+'HASIL: '+res.txt+(S.dec.note?' — '+S.dec.note:'')}
+function kFail(e){if(/koreksi/i.test((e&&e.message)||'')){KPIN='';rDewan()}}
+function initDewan(){
+  ['dType','dWin'].forEach(id=>$(id).onchange=()=>call('setDecision',PIN,decObj(S.dec.announced)).catch(()=>{}));
+  $('dNote').onchange=()=>call('setDecision',PIN,decObj(S.dec.announced)).catch(()=>{});
+  $('dPen').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=+b.dataset.v;
+    call('dewanAddAll',PIN,b.dataset.c,v,'p'+(-v)).then(()=>toast(`${v} untuk ${b.dataset.c==='p'?'Putih':'Hitam'} (3 juri)`)).catch(()=>{})};
+  $('kForm').onsubmit=e=>{e.preventDefault();const k=$('kPin').value.trim();if(!k)return;
+    google.script.run.withSuccessHandler(()=>{KPIN=k;$('kPin').value='';rDewan();toast('Koreksi terbuka')}).withFailureHandler(()=>{toast('PIN koreksi salah',1);$('kPin').value=''}).cekPin(EV,'koreksi',k)};
+  $('kLock').onclick=()=>{KPIN='';rDewan()};
+  $('dLogs').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)call('delEntry',PIN,KPIN,+b.dataset.j,b.dataset.id).then(()=>toast('Input dihapus')).catch(kFail)};
+  document.querySelector('.kor').onclick=e=>{const b=e.target.closest('button[data-k]');if(b)call('dewanAdd',PIN,KPIN,+$('kJ').value,$('kC').value,+b.dataset.k,'kor').then(()=>toast('Koreksi masuk')).catch(kFail)};
+}
+
+/* ADMIN */
+let AL=[],editId=null,armDel='',armReset=0;
+const AF=[['aNo','no'],['aKelas','kelas'],['aPn','pn'],['aPs','ps'],['aHn','hn'],['aHs','hs']];
+let AE=null,AURL='';const PR=[['apAdmin','admin'],['apDewan','dewan'],['apWasit','wasit'],['apTimer','timer'],['apKoreksi','koreksi']];function aRes(r){if(!r)return;AL=r.list||AL;if(r.event)AE=r.event;if(r.url)AURL=r.url;if(r.pins)PR.forEach(([i,k])=>{if(document.activeElement!==$(i)&&!aRes.dirty)$(i).value=r.pins[k]||''});if(r.s){S=r.s}rAdmin();rAdminSeni();rRender({list:AL,url:AURL})}
+function aLoad(){google.script.run.withSuccessHandler(r=>{lastOk=Date.now();aRes(r)}).withFailureHandler(e=>toast((e&&e.message)||'Gagal memuat',1)).getPartai(EV,PIN)}
+function aCall(fn,...a){return new Promise((ok,no)=>google.script.run.withSuccessHandler(r=>{lastOk=Date.now();aRes(r);ok(r)}).withFailureHandler(e=>{toast((e&&e.message)||String(e),1);no(e)})[fn](EV,PIN,...a))}
+function rAdmin(){if(!S)return;const I=S.info;
+  const SE=S.seats||{};$('oSeats').innerHTML=JJ().map(j=>`<span style="display:inline-flex;gap:8px;align-items:center;border:1.5px solid #d5d8de;border-radius:8px;padding:4px 6px 4px 12px">Juri ${j+1}: <b>${SE[j]?'terpakai':'kosong'}</b><button data-seat="${j}" ${SE[j]?'':'disabled'} style="min-height:36px;padding:2px 10px">Lepas</button></span>`).join('');
+  if(!rAdmin.od)[['oW',I.wasit],['oJ0',I.j[0]],['oJ1',I.j[1]],['oJ2',I.j[2]],['oJ3',I.j[3]]].forEach(([i,v])=>{if(document.activeElement!==$(i))$(i).value=v||''});
+  $('aTitle').textContent=(AE&&AE.nama)||S.event||'Event ASTA';$('aKode').textContent=EV;
+  const EC={rounds:+(AE&&AE.rounds)||3,dur:+(AE&&AE.dur)||120,rest:AE&&AE.rest!==''&&AE.rest!=null?+AE.rest:60};
+  if(AE&&!rAdmin.ed)[['eRounds','rounds'],['eDur','dur'],['eRest','rest']].forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=EC[k]});
+  $('aCfg').classList.toggle('hide',!S.pid);$('aDec').classList.toggle('hide',!S.pid);$('aDecS').classList.add('hide');
+  {const res=result();$('aVerdict').textContent=(S.dec.announced?'✓ DIUMUMKAN — ':'')+res.txt;$('aAnn').disabled=S.dec.announced||res.win==='s'||res.win==null;$('aUnann').disabled=!S.dec.announced;$('aShow').checked=S.show}
+  if(S.pid){$('aCfgNow').textContent=`Sekarang: ${S.cfg.rounds} ronde × ${S.cfg.dur} dtk, istirahat ${S.cfg.rest} dtk`;
+    if(!rAdmin.cd)[['cRounds','rounds'],['cDur','dur'],['cRest','rest']].forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=S.cfg[k]})}
+  if(AE){[['aEv','nama'],['aTgl','tanggal'],['aTmp','tempat']].forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=AE[k]||''});$('aStat').textContent=AE.status==='selesai'?'Event ditutup':'Event aktif';$('aClose').textContent=AE.status==='selesai'?'Buka kembali event':'Tutup event'}
+  const act=AL.find(p=>p.id===S.pid);
+  $('aBar').innerHTML=S.pid?`<div><div class="em">Partai aktif · No ${esc(I.no)} · ${esc(I.kelas)}</div><div class="vs"><span class="cp">PUTIH</span><b>${esc(I.pn)}</b><span class="em">${esc(I.ps)}</span><span class="em">vs</span><span class="ch">HITAM</span><b>${esc(I.hn)}</b><span class="em">${esc(I.hs)}</span></div></div><div class="em">${S.dec.announced?'Selesai: '+esc(S.dec.text):rname(S.round)}</div>`:'<span class="em">Belum ada partai aktif. Tekan “Aktifkan” pada daftar partai.</span>';
+  $('aList').innerHTML=AL.length?AL.map(p=>`<tr class="${p.id===S.pid?'on':''}"><td><b>${esc(p.no)}</b></td><td>${esc(p.pn)||'–'}<small>${esc(p.ps)}</small></td><td>${esc(p.hn)||'–'}<small>${esc(p.hs)}</small></td><td>${esc(p.kelas)}<small>${esc(p.rounds||EC.rounds)} × ${esc(p.dur||EC.dur)} dtk${p.dur||p.rounds?' (khusus)':''}</small></td><td><span class="badge ${esc(p.status)}">${esc(p.status||'menunggu')}</span></td><td>${esc(p.hasil)}</td>
+    <td><div class="act"><button class="go" data-a="on" data-id="${esc(p.id)}" ${p.id===S.pid?'disabled':''}>Aktifkan</button><button data-a="ed" data-id="${esc(p.id)}">Ubah</button><button data-a="del" data-id="${esc(p.id)}" ${p.id===S.pid?'disabled':''}>${armDel===p.id?'Yakin hapus?':'Hapus'}</button></div></td></tr>`).join(''):'<tr><td colspan="7" style="color:#888">Belum ada partai. Isi form di atas lalu tekan “Tambah partai”.</td></tr>'}
+function rAdminSeni(){if(!S)return;const seni=S.mode==='seni';$('oJ3').parentElement.classList.toggle('hide',!(seni&&MK()));
+  $('aKelas').previousElementSibling.textContent=seni?'Kategori':'Kelas';$('aKelas').placeholder=seni?'mis. Tunggal Tangan Kosong Putri 12–18':'mis. Under 56 kg Senior Putra';
+  $('aPn').previousElementSibling.textContent=seni?'Nama peserta (tunggal/pasangan/beregu)':'Sudut putih (nama atlet)';$('aPs').previousElementSibling.textContent=seni?'Kontingen':'Kontingen putih';
+  [$('aHn').parentElement,$('aHs').parentElement].forEach(x=>x.classList.toggle('hide',seni));
+  const tw=$('eRounds').closest('.aform');tw.classList.toggle('hide',seni);tw.previousElementSibling.classList.toggle('hide',seni);
+  $('aRw').textContent='Riwayat & rekap ↓';
+  if(!seni)return;
+  $('aCfg').classList.add('hide');$('aDec').classList.add('hide');$('aDecS').classList.toggle('hide',!S.pid);
+  const I=S.info,N=SN();
+  $('aBar').innerHTML=S.pid?`<div><div class="em">Peserta tampil · No ${esc(I.no)} · ${esc(I.kelas)}</div><div class="vs"><b>${esc(I.pn)}</b><span class="em">${esc(I.ps)}</span></div></div><div class="em">${esc(sStat())}</div>`:'<span class="em">Belum ada peserta tampil. Tekan “Aktifkan” pada daftar.</span>';
+  $('aHead').innerHTML='<tr><th>No</th><th>Peserta</th><th>Kategori</th><th>Status</th><th>Nilai</th><th></th></tr>';
+  $('aList').innerHTML=AL.length?AL.map(p=>`<tr class="${p.id===S.pid?'on':''}"><td><b>${esc(p.no)}</b></td><td>${esc(p.pn)||'–'}<small>${esc(p.ps)}</small></td><td>${esc(p.kelas)}</td><td><span class="badge ${esc(p.status)}">${esc(p.status||'menunggu')}</span></td><td><b>${p.nilai===''||p.nilai==null?'':nn(p.nilai)}</b></td>
+    <td><div class="act"><button class="go" data-a="on" data-id="${esc(p.id)}" ${p.id===S.pid?'disabled':''}>Aktifkan</button><button data-a="ed" data-id="${esc(p.id)}">Ubah</button><button data-a="del" data-id="${esc(p.id)}" ${p.id===S.pid?'disabled':''}>${armDel===p.id?'Yakin hapus?':'Hapus'}</button></div></td></tr>`).join(''):'<tr><td colspan="6" style="color:#888">Belum ada peserta. Isi form di atas lalu tekan “Tambah partai”.</td></tr>';
+  if(S.pid){$('aSJ').innerHTML=(MK()?['A','B','C'].map(g=>`<div><span>${esc(GN[g])}</span><b>${gVal(g)}</b><span>nilai Juri ${gPick(g)+1}${(N.pick||{})[g]==null?' (tertinggi)':' (dipilih Dewan)'} · maks ${gMax(g)}</span></div>`).join(''):'')+JJ().map(j=>`<div><span>Juri ${j+1}${MK()?' (Form '+jG(j).join('+')+')':''} ${N.sent[j]?'✓ terkirim':'· belum kirim'}</span><b>${MK()?jSub(j):nn(jTot(j))}</b><span>sub ${jSub(j)}${!MK()&&sPot()?' · −'+nn(sPot()):''}</span></div>`).join('')+`<div><span>Waktu peragaan</span><b>${fmtS(sMs())}</b><span>${N.t.done?(sPot()?'potongan −'+nn(sPot()):'tanpa potongan'):N.t.run?'berjalan':'belum mulai'}</span></div>`;
+    const all=JJ().every(j=>N.sent[j]);$('aSV').textContent=(S.dec.announced?'✓ DIUMUMKAN — ':'')+'Nilai akhir '+nn(S.dec.announced?S.dec.total:sFinal());
+    $('aSAnn').disabled=S.dec.announced||!all||!N.t.done||(MK()&&!N.fixed);$('aSUn').disabled=!S.dec.announced;
+    $('aSHint').textContent=S.dec.announced?'Nilai tersimpan ke Google Sheet (tab Rekap Seni).':!N.t.done?'Tunggu Time Keeper menekan SELESAI.':!all?'Tunggu semua juri menekan “Kirim nilai”.':MK()?(N.fixed?'Ditetapkan Dewan Hakim — siap diumumkan.':'Menunggu Dewan Hakim menetapkan nilai akhir.'):'Siap diumumkan. Nilai akhir = jumlah total 3 juri.'}}
+function aClear(){editId=null;AF.forEach(([i])=>$(i).value='');$('aFormT').textContent='Tambah partai';$('aAdd').textContent='Tambah partai';$('aCancel').classList.add('hide')}
+function initAdmin(){
+  $('aTv').href=link('tv');$('aDw').href=link('dewan');$('aRw').onclick=e=>{e.preventDefault();$('rKpi').scrollIntoView({behavior:'smooth'})};
+  ['eRounds','eDur','eRest'].forEach(i=>$(i).addEventListener('input',()=>rAdmin.ed=1));
+  ['cRounds','cDur','cRest'].forEach(i=>$(i).addEventListener('input',()=>rAdmin.cd=1));
+  $('aEvB').onclick=()=>aCall('setEventInfo',$('aEv').value,$('aTgl').value,$('aTmp').value,{rounds:$('eRounds').value,dur:$('eDur').value,rest:$('eRest').value}).then(()=>{rAdmin.ed=0;toast('Info event disimpan')}).catch(()=>{});
+  $('cSave').onclick=()=>aCall('setActiveCfg',{rounds:$('cRounds').value,dur:$('cDur').value,rest:$('cRest').value}).then(()=>{rAdmin.cd=0;toast('Waktu partai ini diperbarui')}).catch(()=>{});
+  $('cDef').onclick=()=>aCall('setActiveCfg',null).then(()=>{rAdmin.cd=0;toast('Kembali ke waktu bawaan event')}).catch(()=>{});
+  let armC=0;$('aClose').onclick=()=>{const tutup=!AE||AE.status!=='selesai';if(tutup&&Date.now()-armC>4000){armC=Date.now();$('aClose').textContent='Tekan lagi untuk menutup';return}
+    armC=0;google.script.run.withSuccessHandler(()=>{toast(tutup?'Event ditutup — masuk ke Riwayat':'Event dibuka kembali');aLoad()}).withFailureHandler(e=>toast(e.message,1)).setEventStatus(EV,PIN,tutup?'selesai':'aktif')};
+  $('aAdd').onclick=()=>{const p={id:editId||''};AF.forEach(([i,k])=>p[k]=$(i).value.trim());
+    if(!p.pn&&!p.hn){toast('Isi minimal nama atlet',1);return}
+    $('aAdd').disabled=true;aCall('savePartai',p).then(()=>{toast(editId?'Partai diperbarui':'Partai ditambahkan');aClear()}).catch(()=>{}).finally(()=>$('aAdd').disabled=false)};
+  $('aCancel').onclick=aClear;
+  const decW=()=>{const r=result();return [r.txt,r.win==='p'||r.win==='h'?r.win:'']};
+  $('aAnn').onclick=()=>call('adminDecision',PIN,true,...decW()).then(()=>toast('Diumumkan di TV')).catch(()=>{});
+  $('aUnann').onclick=()=>call('adminDecision',PIN,false,...decW()).then(()=>toast('Pengumuman dibatalkan')).catch(()=>{});
+  const sPay=()=>({total:MK()&&SN().fixed?SN().fixedTotal:sFinal(),detik:Math.round(sSec()),grp:MK()?['A','B','C'].map(g=>({g,n:GN[g],avg:gVal(g),j:gPick(g)+1})):null,juri:JJ().map(j=>({form:MK()?'Form '+jG(j).join('+'):'',sub:jSub(j),pot:MK()?0:sPot(),tot:MK()?jSub(j):jTot(j),detail:detail(j)}))});
+  $('aSAnn').onclick=()=>call('adminSeniDecision',PIN,true,sPay()).then(()=>{toast('Diumumkan di TV');aLoad()}).catch(()=>{});
+  $('aSUn').onclick=()=>call('adminSeniDecision',PIN,false,null).then(()=>{toast('Pengumuman dibatalkan');aLoad()}).catch(()=>{});
+  $('aShow').onchange=e=>call('setShow',PIN,e.target.checked).catch(()=>{});
+  $('aCopy').onclick=async()=>{try{await navigator.clipboard.writeText(textOut());toast('Hasil tersalin')}catch(e){toast('Gagal menyalin',1)}};
+  $('aSave').onclick=()=>{$('aSave').disabled=true;call('simpanPartai',PIN).then(()=>toast('Tersimpan di Google Sheet')).catch(()=>{}).finally(()=>$('aSave').disabled=false)};
+  $('oSeats').onclick=e=>{const b=e.target.closest('button[data-seat]');if(b)aCall('releaseSeat',+b.dataset.seat).then(()=>toast('Posisi Juri '+(+b.dataset.seat+1)+' dilepas')).catch(()=>{})};
+  ['oW','oJ0','oJ1','oJ2','oJ3'].forEach(i=>$(i).addEventListener('input',()=>rAdmin.od=1));
+  $('oSave').onclick=()=>aCall('setOfficials',$('oW').value.trim(),[0,1,2,3].map(j=>$('oJ'+j).value.trim())).then(()=>{rAdmin.od=0;toast('Petugas disimpan')}).catch(()=>{});
+  PR.forEach(([i])=>$(i).addEventListener('input',()=>aRes.dirty=1));
+  $('apSave').onclick=()=>{const p={};PR.forEach(([i,k])=>p[k]=$(i).value.trim());
+    aCall('setPins',p).then(()=>{aRes.dirty=0;toast('PIN disimpan');if(p.admin!==PIN&&PIN){PIN=p.admin;ss.set('pin_'+EV+'_'+ROLE,PIN)}}).catch(()=>{})};
+  $('aList').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,p=AL.find(x=>x.id===id);
+    if(b.dataset.a==='on')aCall('activatePartai',id).then(()=>toast('Partai No '+p.no+' aktif di semua layar')).catch(()=>{});
+    if(b.dataset.a==='ed'){editId=id;AF.forEach(([i,k])=>$(i).value=p[k]??'');$('aFormT').textContent='Ubah partai No '+p.no;$('aAdd').textContent='Simpan perubahan';$('aCancel').classList.remove('hide');$('aFormT').scrollIntoView({behavior:'smooth'})}
+    if(b.dataset.a==='del'){if(armDel!==id){armDel=id;rAdmin();setTimeout(()=>{if(armDel===id){armDel='';rAdmin()}},4000);return}armDel='';aCall('delPartai',id).then(()=>toast('Partai dihapus')).catch(()=>{})}};
+  $('aReset').onclick=()=>{if(Date.now()-armReset>4000){armReset=Date.now();$('aReset').textContent='Tekan lagi untuk reset';setTimeout(()=>$('aReset').textContent='Reset skor partai aktif',4000);return}
+    armReset=0;$('aReset').textContent='Reset skor partai aktif';aCall('resetActive').then(()=>toast('Skor partai aktif direset')).catch(()=>{})};
+  $('aRef').onclick=aLoad;aLoad();setInterval(aLoad,10000)}
+
+/* TV */
+function rTv(){const I=S.info,R=rounds(),sh=S.show||S.dec.announced;
+  $('vTitle').textContent=I.kelas||'Seni Tarung Tradisi';$('vSub').textContent=[S.event,I.partai&&'Partai '+I.partai,I.no&&I.no!==I.partai&&'No '+I.no,I.wasit&&'Wasit: '+I.wasit].filter(Boolean).join('  ·  ');
+  $('vNp').textContent=I.pn||'Sudut Putih';$('vSp').textContent=I.ps||'';$('vNh').textContent=I.hn||'Sudut Hitam';$('vSh').textContent=I.hs||'';
+  const bx=c=>R.map(r=>`<div><small>${rl(r)}</small><b>${sh?[0,1,2].reduce((a,j)=>a+sum(j,c,r),0):'—'}</b></div>`).join('')+`<div class="tot"><small>TOTAL</small><b>${sh?[0,1,2].reduce((a,j)=>a+sum(j,c),0):'—'}</b></div>`;
+  $('vBp').innerHTML=bx('p');$('vBh').innerHTML=bx('h');
+  const res=result();$('vF1').textContent=sh?'Suara juri — Putih '+res.vp+' : '+res.vh+' Hitam':'Nilai ditampilkan setelah keputusan';$('vF2').textContent=I.j.some(Boolean)?'Juri: '+I.j.filter(Boolean).join(', '):'';
+  const a=S.dec.announced;$('vAnn').classList.toggle('hide',!a);
+  if(a){const w=S.dec.type==='AUTO'?res.win:S.dec.win;$('vAnnBox').className='box '+(w==='p'?'p':w==='h'?'h':'n');
+    $('vAnnN').textContent=w==='p'?(I.pn||'SUDUT PUTIH'):w==='h'?(I.hn||'SUDUT HITAM'):'TIDAK ADA PEMENANG';
+    $('vAnnT').textContent=(w==='p'?'Sudut Putih · ':w==='h'?'Sudut Hitam · ':'')+DEC[S.dec.type]+(S.dec.type==='AUTO'?' '+Math.max(res.vp,res.vh)+'–'+Math.min(res.vp,res.vh):'')+(S.dec.note?' · '+S.dec.note:'')}}
+function initTv(){
+  $('vSnd').onclick=()=>{ac();SND=!SND;$('vSnd').textContent=SND?'Suara gong: AKTIF':'Aktifkan suara gong';if(SND)beep()};
+  const el=document.documentElement,fs=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitEnterFullscreen;
+  if(!fs){$('vFs').classList.add('hide')}
+  else $('vFs').onclick=()=>{try{const p=fs.call(el);if(p&&p.catch)p.catch(()=>toast('Layar penuh tidak didukung di sini — gunakan mode layar penuh browser',1))}catch(e){toast('Layar penuh tidak didukung di sini',1)}}}
+
+/* ---------- RIWAYAT ---------- */
+function rRender(r){if(S&&S.mode==='seni')return rRenderSeni(r);const L=r.list,done=L.filter(p=>p.status==='selesai');
+  $('rKontT').textContent='Rekap per kontingen';$('rPartaiT').textContent='Hasil per pertandingan';
+  if(r.url)$('rSheet').href=r.url;
+  const K={};const k=(n)=>K[n]=K[n]||{n,m:0,k:0,t:0};
+  done.forEach(p=>{const a=k(p.ps||'(tanpa kontingen)'),b=k(p.hs||'(tanpa kontingen)');a.t++;b.t++;if(p.pemenang==='p'){a.m++;b.k++}else if(p.pemenang==='h'){b.m++;a.k++}});
+  const KL=Object.values(K).sort((x,y)=>y.m-x.m||x.k-y.k||x.n.localeCompare(y.n)),mx=Math.max(1,...KL.map(x=>x.m));
+  $('rKpi').innerHTML=[[L.length,'Total partai'],[done.length,'Partai selesai'],[L.length-done.length,'Belum selesai'],[KL.length,'Kontingen']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('rKont').innerHTML=KL.length?`<thead><tr><th>Kontingen</th><th>Menang</th><th>Kalah</th><th>Tanding</th><th style="width:30%"></th></tr></thead><tbody>${KL.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${x.m}</td><td>${x.k}</td><td>${x.t}</td><td><div class="kbar" style="width:${x.m/mx*100}%"></div></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Belum ada partai selesai.</td></tr></tbody>';
+  $('rPartai').innerHTML=L.length?`<thead><tr><th>No</th><th>Kelas</th><th>Sudut putih</th><th>Sudut hitam</th><th>Status</th><th>Hasil</th></tr></thead><tbody>${L.map(p=>`<tr><td><b>${esc(p.no)}</b></td><td>${esc(p.kelas)}</td><td class="${p.pemenang==='p'?'win':''}">${esc(p.pn)}<small>${esc(p.ps)}</small></td><td class="${p.pemenang==='h'?'win':''}">${esc(p.hn)}<small>${esc(p.hs)}</small></td><td><span class="badge ${esc(p.status)}">${esc(p.status||'menunggu')}</span></td><td>${esc(p.hasil)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Belum ada partai.</td></tr></tbody>'}
+
+function rRenderSeni(r){const L=r.list,done=L.filter(p=>p.status==='selesai'&&p.nilai!==''&&p.nilai!=null);if(r.url)$('rSheet').href=r.url;
+  const G={};done.forEach(p=>(G[p.kelas||'(tanpa kategori)']=G[p.kelas||'(tanpa kategori)']||[]).push(p));
+  const M={};const med=['Emas','Perak','Perunggu'];
+  Object.values(G).forEach(a=>{a.sort((x,y)=>y.nilai-x.nilai);a.slice(0,3).forEach((p,i)=>{const k=p.ps||'(tanpa kontingen)';M[k]=M[k]||{n:k,m:[0,0,0]};M[k].m[i]++})});
+  const ML=Object.values(M).sort((a,b)=>b.m[0]-a.m[0]||b.m[1]-a.m[1]||b.m[2]-a.m[2]);
+  $('rKpi').innerHTML=[[L.length,'Total peserta'],[done.length,'Sudah dinilai'],[L.length-done.length,'Belum tampil'],[Object.keys(G).length,'Kategori dinilai']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('rKontT').textContent='Perolehan medali per kontingen';
+  $('rKont').innerHTML=ML.length?`<thead><tr><th>Kontingen</th><th>Emas</th><th>Perak</th><th>Perunggu</th></tr></thead><tbody>${ML.map(x=>`<tr><td><b>${esc(x.n)}</b></td>${x.m.map(n=>`<td>${n}</td>`).join('')}</tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Belum ada peserta yang dinilai.</td></tr></tbody>';
+  $('rPartaiT').textContent='Peringkat per kategori';
+  $('rPartai').innerHTML=Object.keys(G).length?Object.entries(G).map(([k,a])=>`<thead><tr><th colspan="4" style="font-size:15px;color:#111;padding-top:14px">${esc(k)}</th></tr><tr><th>Peringkat</th><th>Peserta</th><th>Kontingen</th><th>Nilai</th></tr></thead><tbody>${a.map((p,i)=>`<tr><td><b>${i+1}</b>${i<3?` <span class="badge ${i===0?'aktif':'selesai'}">${med[i]}</span>`:''}</td><td>${esc(p.pn)}</td><td>${esc(p.ps)}</td><td><b>${nn(p.nilai)}</b></td></tr>`).join('')}</tbody>`).join(''):'<tbody><tr><td class="empty">Belum ada peserta yang dinilai.</td></tr></tbody>'}
+
+/* ---------- HALAMAN AWAL ---------- */
+const ROLES=[['admin','Admin','Data atlet, daftar partai, riwayat & rekap event.'],['dewan','Dewan Hakim','Rekap 3 juri, koreksi, pengurangan nilai, keputusan.'],['wasit','Wasit / Juri','Tap skor saja: +1 dan +3.'],['timer','Time Keeper','Timer ronde, istirahat, gong, hitungan kuncian.'],['tv','Monitor / TV','Papan tampilan untuk penonton.']];
+let EVS=[];
+function evItem(e,href){return `<a href="${esc(href)}" target="_top"><div><b>${esc(e.nama)}</b> <span class="st">${e.jenis==='seni'?'Seni':'Tarung'}</span><small>${esc([e.tanggal,e.tempat,(e.jml||0)+' partai · '+(e.selesai||0)+' selesai'].filter(Boolean).join(' · '))}</small></div><div class="row"><span class="st ${esc(e.status)}">${esc(e.status)}</span><span class="kode">${esc(e.kode)}</span></div></a>`}
+function homeLoad(){return new Promise(ok=>google.script.run.withSuccessHandler(L=>{EVS=L||[];lastOk=Date.now();
+  const act=EVS.filter(e=>e.status!=='selesai');
+  $('gList').innerHTML=act.length?act.map(e=>evItem(e,evLink(e.kode))).join(''):'<p class="empty">Belum ada event aktif. Buat event baru dulu.</p>';
+  $('rList').innerHTML=EVS.length?EVS.map(e=>evItem(e,evLink(e.kode)+'&role=admin')).join(''):'<p class="empty">Belum ada event.</p>';
+  if(EV)homeEv();ok()}).withFailureHandler(e=>{toast(e.message,1);ok()}).listEvents())}
+function homeEv(){const e=EVS.find(x=>x.kode===EV);$('homeMain').classList.add('hide');$('homeEv').classList.remove('hide');
+  $('eKode').textContent=EV;$('eNama').textContent=e?e.nama:'Event tidak ditemukan';$('eSub').textContent=e?[e.tanggal,e.tempat,e.status==='selesai'?'Event sudah ditutup':''].filter(Boolean).join(' · '):'Periksa kembali kode event.';
+  $('eOut').href=BASE||'?';
+  const RS={admin:'Data peserta, aktifkan peserta, umumkan nilai, peringkat & medali.',dewan:'Rekap nilai 3 juri per unsur, buka kunci form juri.',wasit:'Isi form penilaian dengan sekali ketuk.',timer:'Stopwatch peragaan 75–120 detik, potongan otomatis.',tv:'Papan tampilan: waktu, nilai, peringkat.'};
+  $('roleLinks').innerHTML=e?ROLES.map(r=>`<a href="${esc(link(r[0]))}" target="_top"><b>${r[1]}</b><span>${e.jenis==='seni'?RS[r[0]]:r[2]}</span></a>`).join(''):''}
+function initHome(){
+  $('hTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('hTabs').children].forEach(x=>x.classList.toggle('on',x===b));
+    ['buat','gabung','riwayat'].forEach(t=>$('p'+t[0].toUpperCase()+t.slice(1)).classList.toggle('hide',t!==b.dataset.t))};
+  $('bJenis').onchange=()=>$('bFormW').classList.toggle('hide',$('bJenis').value!=='seni');
+  $('gForm').onsubmit=e=>{e.preventDefault();const k=$('gKode').value.trim().toUpperCase();if(!k)return;const ev=EVS.find(x=>x.kode===k);
+    if(!ev){toast('Kode event '+k+' tidak ditemukan',1);return}
+    $('gList').innerHTML=`<p style="margin:0 0 6px">Ketuk untuk masuk:</p>`+evItem(ev,evLink(k))};
+  $('bGo').onclick=()=>{const n=$('bNama').value.trim();if(!n){toast('Isi nama event',1);return}$('bGo').disabled=true;
+    google.script.run.withSuccessHandler(r=>{$('bGo').disabled=false;$('bDone').innerHTML=`<p style="margin:14px 0 8px">Event dibuat dengan kode <span class="kode">${esc(r.kode)}</span>. Catat PIN berikut lalu bagikan ke petugas masing-masing:</p>
+      <div class="rkpi" style="margin-bottom:12px">${[['admin','Admin'],['dewan','Dewan Hakim'],['wasit','Wasit / Juri'],['timer','Time Keeper'],['koreksi','Koreksi (Dewan)']].map(x=>`<div><span>${x[1]}</span><b style="font-size:30px">${esc(r.pins[x[0]])}</b></div>`).join('')}</div><div class="roles">${ROLES.map(x=>`<a href="${esc(evLink(r.kode)+'&role='+x[0])}" target="_top"><b>${x[1]}</b><span>${x[2]}</span></a>`).join('')}</div>`;homeLoad()})
+    .withFailureHandler(e=>{$('bGo').disabled=false;toast(e.message,1)}).createEvent(n,$('bTgl').value.trim(),$('bTempat').value.trim(),{admin:$('bpAdmin').value.trim(),dewan:$('bpDewan').value.trim(),wasit:$('bpWasit').value.trim(),timer:$('bpTimer').value.trim(),koreksi:$('bpKoreksi').value.trim()},$('bJenis').value,$('bForm').value)};
+  homeLoad()}
+
+/* ---------- TARIK UNTUK REFRESH ---------- */
+async function refreshNow(){
+  if(!VIEWS[ROLE]||(!PIN&&ROLE!=='tv'&&ROLE!=='riwayat')){if(!VIEWS[ROLE])await homeLoad();return}
+  busy=false;await call('getState').catch(()=>{});
+  if(ROLE==='admin')aLoad();
+  if(S){rWasit.sig='';render()}}
+{let y0=null,dy=0;const P=$('ptr'),top=()=>(document.scrollingElement||document.documentElement).scrollTop<=0;
+  addEventListener('touchstart',e=>{if(e.touches.length===1&&top()&&!e.target.closest('input,select,textarea,.sheet,.mylog,.scroll'))y0=e.touches[0].clientY;else y0=null;dy=0},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0){P.style.transform='';return}
+    const d=Math.min(dy*.5,90);P.style.transform=`translate(-50%,${d-50}px)`;P.textContent=dy>110?'↻ Lepas untuk refresh':'↓ Tarik untuk refresh';P.classList.toggle('go',dy>110)},{passive:true});
+  addEventListener('touchend',async()=>{if(y0==null)return;y0=null;if(dy>110){P.textContent='↻ Memuat…';P.style.transform='translate(-50%,20px)';await refreshNow();toast('Diperbarui')}
+    P.style.transform='';P.classList.remove('go');dy=0})}
+
+/* ---------- navigasi ---------- */
+function show(id){['vHome','vPin','vWasit','vTimer','vDewan','vTv','vAdmin','vJS','vTS','vDS','vVS'].forEach(v=>$(v).classList.toggle('hide',v!==id))}
+document.querySelectorAll('a.back').forEach(a=>a.href=EV?evLink(EV):(BASE||'?'));document.querySelectorAll('a.home').forEach(a=>{a.href=BASE||'?';a.addEventListener('click',()=>{try{Object.keys(sessionStorage).filter(k=>k.startsWith('pin_'+EV+'_')).forEach(k=>sessionStorage.removeItem(k))}catch(e){}})});$('pinBack').href=EV?evLink(EV):(BASE||'?');
+const VIEWS={wasit:['vWasit',initWasit,1500,'Wasit / Juri'],timer:['vTimer',initTimer,1000,'Time Keeper'],dewan:['vDewan',initDewan,1500,'Dewan Hakim'],tv:['vTv',initTv,1000,'Monitor / TV'],admin:['vAdmin',initAdmin,3000,'Admin']};
+function start(){const v=VIEWS[ROLE];
+  call('getState').then(()=>{
+    if(S.mode==='seni'&&SENI[ROLE]){const q=SENI[ROLE];show(q[0]);q[1]();q[2]()}else{show(v[0]);v[1]();render()}
+    setInterval(poll,v[2]);requestAnimationFrame(frame)}).catch(()=>{})}
+if(!EV||!VIEWS[ROLE]){show('vHome');initHome()}
+else if(ROLE==='tv'||PIN)start();
+else{show('vPin');$('pinTitle').textContent='Masuk sebagai '+VIEWS[ROLE][3]+' · event '+EV;setTimeout(()=>$('pinIn').focus(),50);
+  $('pinForm').onsubmit=e=>{e.preventDefault();const p=$('pinIn').value.trim();
+    google.script.run.withSuccessHandler(()=>{PIN=p;ss.set('pin_'+EV+'_'+ROLE,p);start()}).withFailureHandler(()=>{toast('PIN salah',1);$('pinIn').value=''}).cekPin(EV,ROLE,p)}}
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/google(usercontent)?\.com$/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
 </html>

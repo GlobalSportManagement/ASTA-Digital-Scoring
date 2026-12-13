@@ -36,6 +36,28 @@ function doGet(e) {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
+// ================= API (untuk tampilan yang di-host di GitHub Pages) =================
+// Tampilan di GitHub mengirim POST {fn, args} lalu menerima JSON {ok, r} atau {ok:false, e}.
+var API_FNS = ['getState', 'cekPin', 'listEvents', 'createEvent', 'getRiwayat',
+  'claimSeat', 'addScore', 'undoScore', 'removeHit', 'resetMyRound', 'seniSet', 'seniSend',
+  'timerAct', 'seniTimer',
+  'setDecision', 'dewanAddAll', 'dewanAdd', 'delEntry', 'seniUnlock', 'seniPick', 'seniFix',
+  'getPartai', 'savePartai', 'delPartai', 'activatePartai', 'resetActive', 'setActiveCfg', 'setEventInfo',
+  'setEventStatus', 'setPins', 'setOfficials', 'releaseSeat', 'setShow', 'adminDecision', 'adminSeniDecision', 'simpanPartai',
+  'setInfo', 'newMatch'];
+function doPost(e) {
+  var out;
+  try {
+    var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (API_FNS.indexOf(req.fn) < 0) throw new Error('Fungsi tidak dikenal: ' + req.fn);
+    var fn = (typeof globalThis !== 'undefined' ? globalThis : this)[req.fn];
+    out = { ok: true, r: fn.apply(null, req.args || []) };
+  } catch (err) {
+    out = { ok: false, e: (err && err.message) || String(err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
 // ================= SHEET =================
 function ss_() {
   try { if (SHEET_ID) return SpreadsheetApp.openById(SHEET_ID); } catch (e) {}
