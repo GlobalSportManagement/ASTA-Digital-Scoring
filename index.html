@@ -2,24 +2,35 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ASTA Scoring">
+<meta name="theme-color" content="#111111">
 <title>ASTA Digital Scoring</title>
-<meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbzNjO6LA64XggpuYjhr-wzsSM9zacI0W7a08kz-7FpanmZfMRw7HjyIrnlEc9iuK51j/exec">
-<script>
-  // Teruskan ?ev=KODE&role=PERAN ke aplikasi (contoh: .../ASTA-Digital-Scoring/?ev=7537&role=tv)
-  var APP = 'https://script.google.com/macros/s/AKfycbzNjO6LA64XggpuYjhr-wzsSM9zacI0W7a08kz-7FpanmZfMRw7HjyIrnlEc9iuK51j/exec';
-  location.replace(APP + location.search);
-</script>
 <style>
-  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;color:#fff;font:18px/1.5 system-ui,sans-serif;text-align:center;padding:20px}
-  a{color:#fff;background:#e4002b;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;display:inline-block;margin-top:12px}
+  html,body{margin:0;height:100%;background:#111;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+  #fb{position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:18px/1.5 system-ui,sans-serif;text-align:center;padding:20px}
+  #fb a{color:#fff;background:#e4002b;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;display:inline-block;margin-top:12px}
 </style>
 </head>
 <body>
-  <div>
-    <h1 style="margin:0 0 6px">ASTA Digital Scoring</h1>
-    <p style="margin:0;color:#bbb">Membuka aplikasi…</p>
-    <a href="https://script.google.com/macros/s/AKfycbzNjO6LA64XggpuYjhr-wzsSM9zacI0W7a08kz-7FpanmZfMRw7HjyIrnlEc9iuK51j/exec">Buka aplikasi</a>
-  </div>
+<div id="fb"><div><b style="font-size:26px">ASTA Digital Scoring</b><br><span style="color:#bbb">Memuat aplikasi…</span><br><a id="open" href="#">Buka langsung</a></div></div>
+<script>
+  // Link Web App Google Apps Script (ganti bila membuat deployment baru)
+  var APP = 'https://script.google.com/macros/s/AKfycbzNjO6LA64XggpuYjhr-wzsSM9zacI0W7a08kz-7FpanmZfMRw7HjyIrnlEc9iuK51j/exec';
+  // Alamat halaman ini (tanpa ?...), dipakai aplikasi untuk semua link navigasi
+  var HERE = location.origin + location.pathname;
+  var q = location.search ? location.search.slice(1) + '&' : '';
+  var src = APP + '?' + q + 'wrap=' + encodeURIComponent(HERE);
+  document.getElementById('open').href = APP + location.search;
+  var f = document.createElement('iframe');
+  f.src = src;
+  f.title = 'ASTA Digital Scoring';
+  f.allow = 'fullscreen; clipboard-write; autoplay';
+  f.setAttribute('allowfullscreen', '');
+  f.onload = function () { document.getElementById('fb').style.display = 'none'; };
+  document.body.appendChild(f);
+</script>
 </body>
 </html>

@@ -16,7 +16,6 @@
 
 // ====== PENGATURAN ======
 var SHEET_ID = '';   // ISI dengan ID Google Sheet Anda (bagian di antara /d/ dan /edit pada link Sheet).
-                    // Dikosongkan: memakai Sheet tempat script ini dibuat, atau otomatis membuat Sheet baru.
 // Tidak ada PIN master. PIN tiap peran diatur PER EVENT
 // (saat Buat Event, dan bisa diubah di halaman Admin).
 // ========================
@@ -28,7 +27,9 @@ function doGet(e) {
   var t = HtmlService.createTemplateFromFile('Index');
   t.role = p.role || '';
   t.ev = (p.ev || '').toUpperCase();
-  t.url = ScriptApp.getService().getUrl();
+  // Bila dibuka lewat halaman GitHub Pages (iframe), semua link navigasi memakai alamat github.io
+  var w = String(p.wrap || '');
+  t.url = /^https:\/\/[a-z0-9-]+\.github\.io\/[A-Za-z0-9._\-\/]*$/.test(w) ? w : ScriptApp.getService().getUrl();
   return t.evaluate()
     .setTitle('ASTA Digital Scoring')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1')
