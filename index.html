@@ -650,6 +650,7 @@ details summary{cursor:pointer;font-weight:700;margin-top:6px}
 </div>
 
 <div id="toast" class="toast hide"></div>
+<div id="tvNet" class="hide" style="position:fixed;left:12px;bottom:12px;z-index:60;background:rgba(0,0,0,.7);color:#ffd27a;font:600 14px system-ui;padding:6px 12px;border-radius:8px">○ Menyambung ulang ke server…</div>
 
 <script>
 /* ================= MODE GITHUB PAGES =================
@@ -659,8 +660,9 @@ const API_URL='https://script.google.com/macros/s/AKfycbzNjO6LA64XggpuYjhr-wzsSM
 if(!(window.google&&google.script&&google.script.run)){
   window.google={script:{get run(){let ok=()=>{},no=()=>{};const p=new Proxy({},{get(_,n){
     if(n==='withSuccessHandler')return f=>{ok=f;return p};if(n==='withFailureHandler')return f=>{no=f;return p};
-    return(...a)=>{fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:n,args:a}),redirect:'follow'})
-      .then(r=>r.json()).then(j=>j&&j.ok?ok(j.r):no(new Error((j&&j.e)||'Gagal'))).catch(()=>no(new Error('Koneksi ke server gagal')))}}});return p}}};
+    return(...a)=>{const ac=window.AbortController?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),n==='getState'?8000:20000);
+      fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:n,args:a}),redirect:'follow',signal:ac?ac.signal:undefined})
+      .then(r=>r.json()).then(j=>j&&j.ok?ok(j.r):no(new Error((j&&j.e)||'Gagal'))).catch(()=>no(new Error('Koneksi ke server gagal, coba lagi'))).finally(()=>clearTimeout(tm))}}});return p}}};
 }
 {
 const $=id=>document.getElementById(id);
@@ -681,10 +683,12 @@ const now=()=>Date.now()+OFF;
 function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2200)}
 function call(fn,...a){return new Promise((ok,no)=>{const t0=Date.now();
   google.script.run.withSuccessHandler(r=>{const t1=Date.now();if(r&&r.now){const rtt=t1-t0;if(rtt<bestRtt+40){bestRtt=Math.min(bestRtt,rtt);OFF=r.now-(t0+t1)/2}apply(r)}ok(r)})
-  .withFailureHandler(e=>{const m=(e&&e.message)||String(e);toast(m,1);if(/PIN salah/.test(m)&&ROLE!=='tv'){ss.set('pin_'+EV+'_'+ROLE,'');PIN='';show('vPin')}no(e)})[fn](EV,...a)})}
-function apply(r){lastOk=Date.now();const ch=!S||r.s.v!==S.v;S=r.s;LOGS=r.logs;if(ch)render()}
-function poll(){if(busy)return;busy=true;call('getState').catch(()=>{}).finally(()=>busy=false)}
-setInterval(()=>{const n=document.querySelector('.net:not(.hide)');document.querySelectorAll('.net').forEach(e=>e.textContent=Date.now()-lastOk<5000?'● terhubung':'○ menyambung…')},1000);
+  .withFailureHandler(e=>{const m=(e&&e.message)||String(e);if(!(fn==='getState'&&S&&!/PIN salah|tidak ditemukan/.test(m)))toast(m,1);if(/PIN salah/.test(m)&&ROLE!=='tv'){ss.set('pin_'+EV+'_'+ROLE,'');PIN='';show('vPin')}no(e)})[fn](EV,...a)})}
+function apply(r){lastOk=Date.now();if(r.same)return;const ch=!S||r.s.v!==S.v;S=r.s;LOGS=r.logs;if(ch)render()}
+let pollFail=0,pollBase=1500;
+function poll(){if(busy)return;busy=true;call('getState',S?S.v:0).then(()=>pollFail=0,()=>pollFail++).finally(()=>busy=false)}
+function pollLoop(){poll();const d=document.hidden?5000:pollFail?Math.min(pollBase*Math.pow(2,pollFail),8000):pollBase;setTimeout(pollLoop,d)}
+setInterval(()=>{const up=Date.now()-lastOk<6000;document.querySelectorAll('.net').forEach(e=>e.textContent=up?'● terhubung':'○ menyambung…');const b=document.getElementById('tvNet');if(b)b.classList.toggle('hide',up||!lastOk||ROLE!=='tv')},1000);
 
 /* ---------- hitung ---------- */
 const sum=(j,c,r)=>LOGS[j].filter(x=>x[2]===c&&(r==null||x[1]===r)).reduce((a,x)=>a+x[3],0);
@@ -1047,7 +1051,7 @@ function initAdmin(){
     if(b.dataset.a==='del'){if(armDel!==id){armDel=id;rAdmin();setTimeout(()=>{if(armDel===id){armDel='';rAdmin()}},4000);return}armDel='';aCall('delPartai',id).then(()=>toast('Partai dihapus')).catch(()=>{})}};
   $('aReset').onclick=()=>{if(Date.now()-armReset>4000){armReset=Date.now();$('aReset').textContent='Tekan lagi untuk reset';setTimeout(()=>$('aReset').textContent='Reset skor partai aktif',4000);return}
     armReset=0;$('aReset').textContent='Reset skor partai aktif';aCall('resetActive').then(()=>toast('Skor partai aktif direset')).catch(()=>{})};
-  $('aRef').onclick=aLoad;aLoad();setInterval(aLoad,10000)}
+  $('aRef').onclick=aLoad;aLoad();setInterval(()=>{if(!document.hidden)aLoad()},15000)}
 
 /* TV */
 function rTv(){const I=S.info,R=rounds(),sh=S.show||S.dec.announced;
@@ -1131,11 +1135,11 @@ async function refreshNow(){
 /* ---------- navigasi ---------- */
 function show(id){['vHome','vPin','vWasit','vTimer','vDewan','vTv','vAdmin','vJS','vTS','vDS','vVS'].forEach(v=>$(v).classList.toggle('hide',v!==id))}
 document.querySelectorAll('a.back').forEach(a=>a.href=EV?evLink(EV):(BASE||'?'));document.querySelectorAll('a.home').forEach(a=>{a.href=BASE||'?';a.addEventListener('click',()=>{try{Object.keys(sessionStorage).filter(k=>k.startsWith('pin_'+EV+'_')).forEach(k=>sessionStorage.removeItem(k))}catch(e){}})});$('pinBack').href=EV?evLink(EV):(BASE||'?');
-const VIEWS={wasit:['vWasit',initWasit,1500,'Wasit / Juri'],timer:['vTimer',initTimer,1000,'Time Keeper'],dewan:['vDewan',initDewan,1500,'Dewan Hakim'],tv:['vTv',initTv,1000,'Monitor / TV'],admin:['vAdmin',initAdmin,3000,'Admin']};
+const VIEWS={wasit:['vWasit',initWasit,2000,'Wasit / Juri'],timer:['vTimer',initTimer,1000,'Time Keeper'],dewan:['vDewan',initDewan,2000,'Dewan Hakim'],tv:['vTv',initTv,1000,'Monitor / TV'],admin:['vAdmin',initAdmin,3000,'Admin']};
 function start(){const v=VIEWS[ROLE];
   call('getState').then(()=>{
     if(S.mode==='seni'&&SENI[ROLE]){const q=SENI[ROLE];show(q[0]);q[1]();q[2]()}else{show(v[0]);v[1]();render()}
-    setInterval(poll,v[2]);requestAnimationFrame(frame)}).catch(()=>{})}
+    pollBase=v[2];setTimeout(pollLoop,v[2]);requestAnimationFrame(frame)}).catch(()=>{})}
 if(!EV||!VIEWS[ROLE]){show('vHome');initHome()}
 else if(ROLE==='tv'||PIN)start();
 else{show('vPin');$('pinTitle').textContent='Masuk sebagai '+VIEWS[ROLE][3]+' · event '+EV;setTimeout(()=>$('pinIn').focus(),50);
